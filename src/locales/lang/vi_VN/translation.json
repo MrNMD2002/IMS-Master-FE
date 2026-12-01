@@ -1190,7 +1190,10 @@
 			"score": "tin cậy {{score}}",
 			"noText": "Trạm chưa đọc được chữ — xem trên ảnh",
 			"textConf": "đọc chắc {{score}}",
-			"lowConf": "đọc chưa chắc ({{score}}) — đối chiếu ảnh"
+			"lowConf": "đọc chưa chắc ({{score}}) — đối chiếu ảnh",
+			"unconfirmed": "chưa xác nhận ({{score}}) — đối chiếu ảnh",
+			"unconfirmedShort": "chưa xác nhận: {{plate}}",
+			"votes": "{{votes}}/{{frames}} khung góp phiếu"
 		}
 	},
 	"aiPlugin": {

@@ -241,7 +241,9 @@ const ALL_PLUGIN_PAGES: PluginPage[] = [
 				key: "plate",
 				render: (_, e) => {
 					const info = plateInfo(e);
-					const plate = str(e.extra?.plate_text) ?? (info?.text || undefined);
+					// Chữ chưa xác nhận không hiện như biển số thật: chỉ ảnh, chữ nằm trong chú thích.
+					const guess = info?.confirmed === false ? undefined : info?.text || undefined;
+					const plate = str(e.extra?.plate_text) ?? guess;
 					if (plate) return <PlateText plate={plate} />;
 					if (info && e.crop_url) return <PlateCrop src={e.crop_url} info={info} compact />;
 					return <span className="text-xs text-text-disabled">{t("aiPlugin.col.noPlate")}</span>;

@@ -1190,7 +1190,10 @@
 			"score": "confidence {{score}}",
 			"noText": "The station could not read the text — see the image",
 			"textConf": "read confidence {{score}}",
-			"lowConf": "uncertain read ({{score}}) — check the image"
+			"lowConf": "uncertain read ({{score}}) — check the image",
+			"unconfirmed": "unconfirmed ({{score}}) — check the image",
+			"unconfirmedShort": "unconfirmed: {{plate}}",
+			"votes": "{{votes}}/{{frames}} frames voted"
 		}
 	},
 	"aiPlugin": {

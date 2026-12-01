@@ -14,6 +14,11 @@ export interface PlateInfo {
 	text?: string | null;
 	/** Độ tin cậy của chữ đọc được (0..1). */
 	text_conf?: number;
+	/** Chữ đã được nhiều khung đồng ý. Trạm bản cũ không gửi trường này. */
+	confirmed?: boolean;
+	/** Số khung góp phiếu cho chữ / số khung thấy biển. */
+	votes?: number;
+	frames?: number;
 }
 
 export function plateInfo(e: Pick<AiEvent, "extra">): PlateInfo | null {
@@ -57,19 +62,27 @@ export default function PlateCrop({
 		</div>
 	);
 
-	if (compact) {
-		return <Tooltip title={score ? `${label} · ${score}` : label}>{img}</Tooltip>;
-	}
 	const textConf = typeof info?.text_conf === "number" ? info.text_conf : 0;
+	// Trạm bản mới nói rõ chữ đã xác nhận hay chưa; bản cũ chỉ có độ tin cậy.
+	const unconfirmed = !!info?.text && info.confirmed === false;
+	const unsure = unconfirmed || textConf < 0.5;
+	const confKey = unconfirmed ? "unconfirmed" : textConf < 0.5 ? "lowConf" : "textConf";
+	if (compact) {
+		const title = [label, score, unconfirmed ? t("aiEvent.plate.unconfirmedShort", { plate: info?.text }) : null];
+		return <Tooltip title={title.filter(Boolean).join(" · ")}>{img}</Tooltip>;
+	}
 	return (
 		<div className="flex flex-col gap-1.5">
 			{info?.text && (
 				<span className="flex flex-wrap items-center gap-2">
-					<PlateText plate={info.text} />
-					<span className={cn("text-xs", textConf < 0.5 ? "text-warning" : "text-text-secondary")}>
-						{t(textConf < 0.5 ? "aiEvent.plate.lowConf" : "aiEvent.plate.textConf", {
-							score: `${Math.round(textConf * 100)}%`,
-						})}
+					<span className={cn(unconfirmed && "opacity-60")}>
+						<PlateText plate={info.text} />
+					</span>
+					<span className={cn("text-xs", unsure ? "text-warning" : "text-text-secondary")}>
+						{t(`aiEvent.plate.${confKey}`, { score: `${Math.round(textConf * 100)}%` })}
+						{typeof info.votes === "number" &&
+							typeof info.frames === "number" &&
+							` · ${t("aiEvent.plate.votes", { votes: info.votes, frames: info.frames })}`}
 					</span>
 				</span>
 			)}
