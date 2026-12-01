@@ -640,6 +640,7 @@
 			"tenant.self_config": "Sửa thông tin của chính đơn vị mình (tên, địa chỉ, liên hệ…).",
 			"tenant.subtree_manage": "Thêm / sửa / xoá đơn vị cấp dưới và thao tác trên dữ liệu của cả nhánh.",
 			"tenant.subtree_read": "Xem đơn vị mình và mọi đơn vị cấp dưới cùng dữ liệu của chúng (xe, sự vụ, tài khoản…).",
+			"traffic_violation.read": "Mở trang Vi phạm giao thông: xem sự kiện vượt đèn đỏ, đi ngược chiều, biển số, thống kê và ảnh bằng chứng.",
 			"user.manage": "Tạo / sửa / khoá / xoá tài khoản, đặt lại mật khẩu, đổi vai trò và đơn vị — chỉ với tài khoản không có quyền cao hơn mình.",
 			"user.permission.grant": "Cấp / thu hồi quyền lẻ cho tài khoản khác (chỉ những quyền mình đang có). Mở trang Hướng dẫn phân quyền.",
 			"user.read": "Xem danh sách tài khoản trong phạm vi (họ tên, vai trò, đơn vị, lần đăng nhập gần nhất).",

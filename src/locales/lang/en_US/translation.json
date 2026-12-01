@@ -640,6 +640,7 @@
 			"tenant.self_config": "Edit your own unit's details (name, address, contacts…).",
 			"tenant.subtree_manage": "Add / edit / delete sub-units and act on data across the whole subtree.",
 			"tenant.subtree_read": "View your unit and all sub-units with their data (vehicles, incidents, accounts…).",
+			"traffic_violation.read": "Open Traffic violations: red-light running and wrong-way events, plates, statistics and evidence images.",
 			"user.manage": "Create / edit / lock / delete accounts, reset passwords, change role and unit — only for accounts not more powerful than you.",
 			"user.permission.grant": "Grant / revoke individual permissions to other accounts (only ones you hold). Opens the Permission guide.",
 			"user.read": "View accounts within scope (name, role, unit, last sign-in).",
