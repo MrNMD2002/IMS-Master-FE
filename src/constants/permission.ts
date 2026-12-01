@@ -30,6 +30,7 @@ export const P = {
 	PARKING_VIOLATION_READ: "parking_violation.read",
 	FIRE_SMOKE_READ: "fire_smoke.read",
 	ZONE_INTRUSION_READ: "zone_intrusion.read",
+	TRAFFIC_VIOLATION_READ: "traffic_violation.read",
 	// Cờ hệ thống đánh dấu tài khoản App (cán bộ trên xe).
 	SCOPE_DEVICE: "scope.device",
 	PLATFORM_BYPASS: "platform.bypass",
@@ -66,4 +67,5 @@ export const PLUGIN_PERMISSION: Record<string, string> = {
 	parking_violation_detection: P.PARKING_VIOLATION_READ,
 	smoke_fire_detection: P.FIRE_SMOKE_READ,
 	zone_intrusion: P.ZONE_INTRUSION_READ,
+	traffic_violation_detection: P.TRAFFIC_VIOLATION_READ,
 };
