@@ -159,11 +159,19 @@ export function useEventSummary() {
 					threshold: num(x.threshold) ?? "—",
 					dur: fmtDuration(num(x.sustained_secs), t),
 				});
-			case "illegal_parking":
-				return t("aiEvent.summary.parking", {
+			case "illegal_parking": {
+				const text = t("aiEvent.summary.parking", {
 					vehicle: classLabel(t, str(x.vehicle_class) ?? e.objects[0]?.class ?? "car"),
 					dur: fmtDuration(num(x.dwell_total_seconds) ?? num(x.parked_secs), t),
 				});
+				return str(x.plate_text) ? (
+					<>
+						<PlateText plate={str(x.plate_text) as string} /> {text}
+					</>
+				) : (
+					text
+				);
+			}
 			case "red_light":
 			case "wrong_way":
 				return str(x.plate_text) ? <PlateText plate={str(x.plate_text) as string} /> : t("aiEvent.highlight.noPlate");
@@ -193,6 +201,9 @@ export function EventHighlight({ event: e }: { event: AiEvent }) {
 	} else if (e.event_type === "crowd" && num(x.count) != null) {
 		label = t("aiEvent.highlight.crowd", { threshold: num(x.threshold) ?? "—" });
 		value = num(x.count);
+	} else if (e.event_type === "illegal_parking" && str(x.plate_text)) {
+		label = t("aiEvent.highlight.plate");
+		value = <PlateText plate={str(x.plate_text) as string} large />;
 	} else if (e.event_type === "illegal_parking" && (num(x.dwell_total_seconds) ?? num(x.parked_secs)) != null) {
 		label = t("aiEvent.highlight.parked");
 		value = fmtDuration(num(x.dwell_total_seconds) ?? num(x.parked_secs), t);

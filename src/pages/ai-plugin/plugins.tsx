@@ -49,6 +49,21 @@ const countCol = (t: TFunction): ColumnsType<AiEvent>[number] => ({
 	},
 });
 
+/** Cột biển số, dùng cho các lỗi gắn với một chiếc xe. */
+const plateCol = (t: TFunction): ColumnsType<AiEvent>[number] => ({
+	title: t("aiPlugin.col.plate"),
+	key: "plate",
+	render: (_, e) => {
+		const info = plateInfo(e);
+		// Chữ chưa xác nhận không hiện như biển số thật: chỉ ảnh, chữ nằm trong chú thích.
+		const guess = info?.confirmed === false ? undefined : info?.text || undefined;
+		const plate = str(e.extra?.plate_text) ?? guess;
+		if (plate) return <PlateText plate={plate} />;
+		if (info && e.crop_url) return <PlateCrop src={e.crop_url} info={info} compact />;
+		return <span className="text-xs text-text-disabled">{t("aiPlugin.col.noPlate")}</span>;
+	},
+});
+
 /** Thời lượng: tổng thật (`dwell_total_seconds`, trạm gửi khi đối tượng rời vùng) nếu đã có, chưa
  * có thì số lúc báo (`key`) kèm dấu "đang ở" — đối tượng còn trong vùng. */
 const durationCol = (t: TFunction, key: string, title: string): ColumnsType<AiEvent>[number] => ({
@@ -200,6 +215,7 @@ const ALL_PLUGIN_PAGES: PluginPage[] = [
 		icon: "mdi:parking",
 		types: ["illegal_parking"],
 		columns: (t) => [
+			plateCol(t),
 			{
 				title: t("aiPlugin.col.vehicle"),
 				key: "vehicle",
@@ -236,19 +252,7 @@ const ALL_PLUGIN_PAGES: PluginPage[] = [
 				key: "type",
 				render: (_, e) => <EventTypeTag type={e.event_type} />,
 			},
-			{
-				title: t("aiPlugin.col.plate"),
-				key: "plate",
-				render: (_, e) => {
-					const info = plateInfo(e);
-					// Chữ chưa xác nhận không hiện như biển số thật: chỉ ảnh, chữ nằm trong chú thích.
-					const guess = info?.confirmed === false ? undefined : info?.text || undefined;
-					const plate = str(e.extra?.plate_text) ?? guess;
-					if (plate) return <PlateText plate={plate} />;
-					if (info && e.crop_url) return <PlateCrop src={e.crop_url} info={info} compact />;
-					return <span className="text-xs text-text-disabled">{t("aiPlugin.col.noPlate")}</span>;
-				},
-			},
+			plateCol(t),
 			{
 				title: t("aiPlugin.col.vehicle"),
 				key: "vehicle",
