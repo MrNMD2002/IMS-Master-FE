@@ -2,7 +2,7 @@ import type { ColumnsType } from "antd/es/table";
 import type { TFunction } from "i18next";
 import type { AiEvent, AiEventStats } from "#/vigil";
 import { isAiPluginShown } from "@/constants/ai-plugins";
-import { fmtDuration } from "@/utils/format";
+import { fmtDuration, fmtMinutes } from "@/utils/format";
 import { classLabel, EventTypeTag, PlateText } from "../ai-event/components/event-meta";
 import PlateCrop, { plateInfo } from "../ai-event/components/plate-crop";
 
@@ -66,7 +66,12 @@ const plateCol = (t: TFunction): ColumnsType<AiEvent>[number] => ({
 
 /** Thời lượng: tổng thật (`dwell_total_seconds`, trạm gửi khi đối tượng rời vùng) nếu đã có, chưa
  * có thì số lúc báo (`key`) kèm dấu "đang ở" — đối tượng còn trong vùng. */
-const durationCol = (t: TFunction, key: string, title: string): ColumnsType<AiEvent>[number] => ({
+const durationCol = (
+	t: TFunction,
+	key: string,
+	title: string,
+	fmt: (s: number, t: TFunction) => string = fmtDuration,
+): ColumnsType<AiEvent>[number] => ({
 	title,
 	key,
 	align: "center",
@@ -76,7 +81,7 @@ const durationCol = (t: TFunction, key: string, title: string): ColumnsType<AiEv
 		if (s == null) return dash;
 		return (
 			<span className="whitespace-nowrap tabular-nums">
-				{fmtDuration(s, t)}
+				{fmt(s, t)}
 				{total == null && <span className="ml-1 text-xs text-text-secondary">({t("aiPlugin.col.ongoing")})</span>}
 			</span>
 		);
@@ -84,6 +89,8 @@ const durationCol = (t: TFunction, key: string, title: string): ColumnsType<AiEv
 });
 
 const durationText = (s: number | null | undefined, t: TFunction) => (s == null ? "—" : fmtDuration(s, t));
+/** Đỗ xe: theo phút. */
+const minutesText = (s: number | null | undefined, t: TFunction) => (s == null ? "—" : fmtMinutes(s, t));
 
 const ALL_PLUGIN_PAGES: PluginPage[] = [
 	{
@@ -223,18 +230,18 @@ const ALL_PLUGIN_PAGES: PluginPage[] = [
 					<span className="text-sm">{classLabel(t, str(e.extra?.vehicle_class) ?? e.objects[0]?.class ?? "—")}</span>
 				),
 			},
-			durationCol(t, "parked_secs", t("aiPlugin.col.parked")),
+			durationCol(t, "parked_secs", t("aiPlugin.col.parked"), fmtMinutes),
 		],
 		kpis: (s, t) => [
 			{
 				title: t("aiPlugin.kpi.avgParked"),
-				value: s && durationText(s.avg_duration_s, t),
+				value: s && minutesText(s.avg_duration_s, t),
 				icon: "solar:stopwatch-bold-duotone",
 				tone: "warning",
 			},
 			{
 				title: t("aiPlugin.kpi.maxParked"),
-				value: s && durationText(s.max_duration_s, t),
+				value: s && minutesText(s.max_duration_s, t),
 				icon: "solar:hourglass-bold-duotone",
 				tone: "error",
 			},

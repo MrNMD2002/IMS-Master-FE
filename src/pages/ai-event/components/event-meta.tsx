@@ -5,7 +5,7 @@ import type { AiEvent } from "#/vigil";
 import { Icon } from "@/components/icon";
 import { isAiPluginShown } from "@/constants/ai-plugins";
 import { cn } from "@/utils";
-import { fmtDuration } from "@/utils/format";
+import { fmtDuration, fmtMinutes } from "@/utils/format";
 
 /**
  * Một chỗ duy nhất cho tên / màu / biểu tượng của plugin và loại sự kiện Vigil.
@@ -162,7 +162,7 @@ export function useEventSummary() {
 			case "illegal_parking": {
 				const text = t("aiEvent.summary.parking", {
 					vehicle: classLabel(t, str(x.vehicle_class) ?? e.objects[0]?.class ?? "car"),
-					dur: fmtDuration(num(x.dwell_total_seconds) ?? num(x.parked_secs), t),
+					dur: fmtMinutes(num(x.dwell_total_seconds) ?? num(x.parked_secs), t),
 				});
 				return str(x.plate_text) ? (
 					<>
@@ -206,7 +206,7 @@ export function EventHighlight({ event: e }: { event: AiEvent }) {
 		value = <PlateText plate={str(x.plate_text) as string} large />;
 	} else if (e.event_type === "illegal_parking" && (num(x.dwell_total_seconds) ?? num(x.parked_secs)) != null) {
 		label = t("aiEvent.highlight.parked");
-		value = fmtDuration(num(x.dwell_total_seconds) ?? num(x.parked_secs), t);
+		value = fmtMinutes(num(x.dwell_total_seconds) ?? num(x.parked_secs), t);
 	} else if (e.event_type === "red_light" || e.event_type === "wrong_way") {
 		label = t("aiEvent.highlight.plate");
 		value = str(x.plate_text) ? (

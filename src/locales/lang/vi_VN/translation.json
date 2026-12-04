@@ -104,6 +104,8 @@
 		"durationHm": "{{h}} giờ {{m}} phút",
 		"durationMs": "{{m}} phút {{s}} giây",
 		"durationS": "{{s}} giây",
+		"durationM": "{{m}} phút",
+		"durationLt1m": "dưới 1 phút",
 		"updatedAt": "Cập nhật",
 		"saved": "Đã lưu thay đổi",
 		"deleted": "Đã xoá",

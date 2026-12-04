@@ -6,7 +6,7 @@ import { Link } from "react-router";
 import type { AiEvent, AiObject } from "#/vigil";
 import aiStationService, { eventImageUrl } from "@/api/services/aiStationService";
 import { Icon } from "@/components/icon";
-import { fmtDateTime, fmtDuration, fmtFromNow } from "@/utils/format";
+import { fmtDateTime, fmtDuration, fmtFromNow, fmtMinutes } from "@/utils/format";
 import EventImage from "./event-image";
 import {
 	classColor,
@@ -51,6 +51,13 @@ export default function EventDetailModal({ event, onClose }: { event: AiEvent | 
 	/** Định dạng giá trị `extra` theo khoá: giây → thời lượng, điểm → %, biển số → tấm biển. */
 	const renderExtra = (k: string, v: unknown) => {
 		if (k === "vehicle_class" && typeof v === "string") return classLabel(t, v);
+		// Đỗ xe tính theo phút.
+		if (
+			(k === "parked_secs" || k === "dwell_total_seconds") &&
+			e?.event_type === "illegal_parking" &&
+			typeof v === "number"
+		)
+			return fmtMinutes(v, t);
 		if (
 			(k === "parked_secs" || k === "sustained_secs" || k === "dwell_seconds" || k === "dwell_total_seconds") &&
 			typeof v === "number"
