@@ -104,6 +104,8 @@
 		"durationHm": "{{h}} h {{m}} min",
 		"durationMs": "{{m}} min {{s}} s",
 		"durationS": "{{s}} s",
+		"durationM": "{{m}} min",
+		"durationLt1m": "under 1 min",
 		"updatedAt": "Updated",
 		"saved": "Changes saved",
 		"deleted": "Deleted",
