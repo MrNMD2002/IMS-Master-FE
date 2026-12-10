@@ -1080,7 +1080,60 @@
 			"timeout": "Trạm chưa trả lời — xem kết quả ở tab Lệnh điều khiển",
 			"failed": "Không đổi được: {{error}}"
 		},
-		"emptyFiltered": "Không có trạm nào khớp bộ lọc"
+		"emptyFiltered": "Không có trạm nào khớp bộ lọc",
+		"zone": {
+			"title": "Vùng & vạch · {{camera}}",
+			"open": "Vẽ / sửa vùng",
+			"save": "Lưu xuống trạm",
+			"unsaved": "Có thay đổi chưa lưu",
+			"discardTitle": "Bỏ thay đổi chưa lưu?",
+			"discardDesc": "Các vùng vừa vẽ hoặc sửa sẽ không được gửi xuống trạm.",
+			"discard": "Bỏ thay đổi",
+			"noSettings": "Trạm chưa gửi cấu hình camera — chờ trạm kết nối rồi mở lại.",
+			"noSnapshot": "Không chụp được ảnh nền {{error}}",
+			"snapping": "Đang chụp ảnh từ camera…",
+			"resnap": "Chụp lại ảnh nền",
+			"kind": {
+				"area": "Vùng",
+				"stop_line": "Vạch dừng",
+				"direction": "Hướng đi",
+				"traffic_light": "Đèn"
+			},
+			"new": {
+				"area": "Vẽ vùng mới",
+				"stop_line": "Vạch dừng",
+				"direction": "Hướng đi",
+				"traffic_light": "Khung đèn"
+			},
+			"hint": {
+				"area": "Bấm từng đỉnh trên ảnh; nhấp đúp hoặc Enter để xong, Backspace bỏ điểm cuối, Esc huỷ.",
+				"stop_line": "Bấm điểm đầu rồi điểm cuối của vạch dừng.",
+				"direction": "Bấm gốc rồi ngọn mũi tên theo chiều xe được phép đi.",
+				"traffic_light": "Bấm hai góc chéo của khung bao đèn tín hiệu."
+			},
+			"drawing": "Đang vẽ: {{kind}}",
+			"done": "Xong",
+			"undo": "Bỏ điểm cuối",
+			"cancelDraw": "Huỷ",
+			"idleHint": "Chọn công cụ bên phải để vẽ; bấm biểu tượng bút ở một vùng để sửa.",
+			"editHint": "Kéo ô vuông để dời đỉnh, kéo thân hình để dời cả hình; chấm tròn giữa cạnh thêm đỉnh, nhấp đúp vào đỉnh để xoá.",
+			"vertexHint": "Kéo để dời; nhấp đúp để xoá đỉnh",
+			"addVertex": "Thêm đỉnh ở giữa cạnh",
+			"edit": "Sửa (kéo đỉnh)",
+			"editDone": "Sửa xong",
+			"delete": "Xoá",
+			"areaNote": "Vùng: AI chỉ báo sự kiện khi chân đối tượng nằm trong ít nhất một vùng; không có vùng nào thì tính cả khung hình.",
+			"empty": "Camera chưa có vùng nào — đang tính trên cả khung hình.",
+			"warnNoLight": "Chưa có khung đèn nên chưa bắt được vượt đèn đỏ.",
+			"warnPickLight": "Có nhiều khung đèn: hãy chọn đèn cho từng vạch dừng, nếu không đèn làn khác đỏ cũng bị tính.",
+			"anyLight": "Đèn nào đỏ cũng tính",
+			"crossHint": "Chiều xe cắt vạch bị tính, nhìn từ điểm đầu tới điểm cuối vạch",
+			"cross": {
+				"both": "Hai chiều",
+				"to_left": "Một chiều: phải → trái",
+				"to_right": "Một chiều: trái → phải"
+			}
+		}
 	},
 	"aiEvent": {
 		"description": "Cảnh báo do các trạm AI phát hiện từ camera",

@@ -18,9 +18,11 @@ import type {
 	AiStation,
 	AiStationCreateReq,
 	AiStationDetail,
+	AiStationSettings,
 	AiStationUpdateReq,
 	AiStationWithToken,
 	BBox,
+	CameraZone,
 	PluginInfo,
 	StationCamera,
 } from "#/vigil";
@@ -608,6 +610,8 @@ const localDay = (ms: number) => {
 // ── API giả ────────────────────────────────────────────────────────────────────────────────
 
 const mockCommands = new Map<string, AiCommand[]>();
+/** Vùng đã vẽ của từng camera giả (khoá `trạm:camera`). */
+const mockZones = new Map<string, CameraZone[]>();
 
 /** Ảnh chụp giả: khung xám ghi tên camera. */
 const fakeSnapshot = (name: string) =>
@@ -764,12 +768,35 @@ export const vigilMock = {
 		} else if (req.cmd === "camera_restart" && !cam.enabled) {
 			cmd.status = "error";
 			cmd.error = "camera đang tắt — bật camera trước";
+		} else if (req.cmd === "camera_zones") {
+			const zones = (req.args?.zones ?? []) as CameraZone[];
+			mockZones.set(`${id}:${cam.id}`, zones);
+			cmd.args = { zones };
+			cmd.result = { zones: zones.length };
 		} else if (req.cmd === "snapshot") {
 			cmd.result = { width: 1280, height: 720 };
 			cmd.image_url = fakeSnapshot(cam.name);
 		}
 		mockCommands.set(id, [cmd, ...(mockCommands.get(id) ?? [])].slice(0, 30));
 		return cmd;
+	},
+
+	async getSettings(id: string): Promise<AiStationSettings> {
+		await sleep();
+		const st = findStation(id);
+		return {
+			rev: null,
+			received_at: new Date().toISOString(),
+			retention_days: (st as { retention_days?: number }).retention_days ?? 30,
+			cameras: st.cameras.map((c) => ({
+				id: c.id,
+				name: c.name,
+				enabled: c.enabled,
+				zones: mockZones.get(`${id}:${c.id}`) ?? [],
+				plugins: c.plugins.map((name) => ({ name, enabled: true })),
+			})),
+			plugins: [],
+		};
 	},
 
 	async listCommands(id: string): Promise<AiCommand[]> {

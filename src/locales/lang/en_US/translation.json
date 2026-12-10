@@ -1080,7 +1080,60 @@
 			"timeout": "The station has not replied — check the Commands tab",
 			"failed": "Could not change: {{error}}"
 		},
-		"emptyFiltered": "No station matches the filter"
+		"emptyFiltered": "No station matches the filter",
+		"zone": {
+			"title": "Zones & lines · {{camera}}",
+			"open": "Draw / edit zones",
+			"save": "Save to station",
+			"unsaved": "Unsaved changes",
+			"discardTitle": "Discard unsaved changes?",
+			"discardDesc": "The zones you drew or edited will not be sent to the station.",
+			"discard": "Discard",
+			"noSettings": "The station has not sent its camera configuration yet — wait until it connects, then reopen.",
+			"noSnapshot": "Could not take a background snapshot {{error}}",
+			"snapping": "Taking a snapshot from the camera…",
+			"resnap": "Retake background",
+			"kind": {
+				"area": "Zone",
+				"stop_line": "Stop line",
+				"direction": "Direction",
+				"traffic_light": "Light"
+			},
+			"new": {
+				"area": "New zone",
+				"stop_line": "Stop line",
+				"direction": "Direction",
+				"traffic_light": "Light box"
+			},
+			"hint": {
+				"area": "Click each vertex on the image; double-click or Enter to finish, Backspace removes the last point, Esc cancels.",
+				"stop_line": "Click the start and then the end of the stop line.",
+				"direction": "Click the tail and then the head of the arrow, in the allowed direction of travel.",
+				"traffic_light": "Click two opposite corners around the traffic light."
+			},
+			"drawing": "Drawing: {{kind}}",
+			"done": "Done",
+			"undo": "Remove last point",
+			"cancelDraw": "Cancel",
+			"idleHint": "Pick a tool on the right to draw; click the pen on a zone to edit it.",
+			"editHint": "Drag a square to move a vertex, drag the shape to move all of it; the dot on an edge adds a vertex, double-click a vertex to remove it.",
+			"vertexHint": "Drag to move; double-click to remove",
+			"addVertex": "Add a vertex at the middle of this edge",
+			"edit": "Edit (drag vertices)",
+			"editDone": "Finish editing",
+			"delete": "Delete",
+			"areaNote": "Zones: the AI reports an event only when the object's foot point is inside at least one zone; with no zones the whole frame counts.",
+			"empty": "This camera has no zones — the whole frame counts.",
+			"warnNoLight": "No light box yet, so red-light running cannot be detected.",
+			"warnPickLight": "There are several light boxes: pick the light for each stop line, otherwise a red light of another lane also counts.",
+			"anyLight": "Any red light counts",
+			"crossHint": "Direction of crossing that counts, seen from the start to the end of the line",
+			"cross": {
+				"both": "Both ways",
+				"to_left": "One way: right → left",
+				"to_right": "One way: left → right"
+			}
+		}
 	},
 	"aiEvent": {
 		"description": "Alerts raised by AI stations from camera feeds",
