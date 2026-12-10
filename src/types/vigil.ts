@@ -156,11 +156,15 @@ export interface AiEvent {
 	zone_id?: number | null;
 	zone_name?: string | null;
 	objects: AiObject[];
-	evidence: { frame_key: string | null; crop_key: string | null };
+	evidence: { frame_key: string | null; crop_key: string | null; clip_key?: string | null };
 	extra?: Record<string, unknown> | null;
 	image_url: string | null;
 	/** Ảnh cắt (biển số xe vi phạm) — link ký sẵn như `image_url`. */
 	crop_url?: string | null;
+	/** Clip video bằng chứng (MP4) — trạm gửi sau sự kiện khoảng 15–30 giây. */
+	clip_url?: string | null;
+	/** SHA-256 của tệp clip, tính khi máy chủ nhận. */
+	clip_sha256?: string | null;
 }
 
 export interface AiEventQuery {
@@ -232,11 +236,20 @@ export interface StationSettingsCamera {
 	plugins?: { name: string; enabled: boolean; params?: Record<string, unknown> }[];
 }
 
+/** Clip video bằng chứng của trạm. */
+export interface ClipSettings {
+	enabled: boolean;
+	pre_secs: number;
+	post_secs: number;
+}
+
 /** `GET /ai-stations/{id}/settings` — cấu hình đầy đủ trạm gửi gần nhất. */
 export interface AiStationSettings {
 	rev: string | null;
 	received_at: string | null;
 	retention_days: number;
+	/** Trạm cũ chưa có clip → null. */
+	clips?: ClipSettings | null;
 	cameras: StationSettingsCamera[];
 	plugins: { name: string; enabled: boolean; params?: Record<string, unknown> }[];
 }

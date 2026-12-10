@@ -788,6 +788,7 @@ export const vigilMock = {
 			rev: null,
 			received_at: new Date().toISOString(),
 			retention_days: (st as { retention_days?: number }).retention_days ?? 30,
+			clips: { enabled: true, pre_secs: 5, post_secs: 10 },
 			cameras: st.cameras.map((c) => ({
 				id: c.id,
 				name: c.name,

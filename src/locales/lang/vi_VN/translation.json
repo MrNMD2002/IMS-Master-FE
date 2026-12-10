@@ -1134,6 +1134,14 @@
 				"to_left": "Một chiều: phải → trái",
 				"to_right": "Một chiều: trái → phải"
 			}
+		},
+		"clips": {
+			"title": "Video bằng chứng",
+			"hint": "Mỗi sự kiện kèm một đoạn video ngắn quanh thời điểm vi phạm. Sự kiện liền nhau của cùng camera dùng chung một đoạn (tối đa 60 giây); mỗi camera tối đa 60 đoạn mỗi giờ.",
+			"enabled": "Lưu video",
+			"before": "Trước",
+			"after": "Sau",
+			"saved": "Đã cập nhật cài đặt video bằng chứng"
 		}
 	},
 	"aiEvent": {
@@ -1250,6 +1258,15 @@
 			"unconfirmed": "chưa xác nhận ({{score}}) — đối chiếu ảnh",
 			"unconfirmedShort": "chưa xác nhận: {{plate}}",
 			"votes": "{{votes}}/{{frames}} khung góp phiếu"
+		},
+		"clip": {
+			"image": "Ảnh",
+			"video": "Video",
+			"loading": "Đang tải video bằng chứng…",
+			"failed": "Không tải được video bằng chứng",
+			"download": "Tải video",
+			"pending": "Video bằng chứng đang được trạm gửi lên…",
+			"shaHint": "Mã băm SHA-256 của tệp video máy chủ đã nhận — đối chiếu để chứng minh video không bị sửa"
 		}
 	},
 	"aiPlugin": {
