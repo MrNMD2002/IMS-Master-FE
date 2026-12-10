@@ -13,7 +13,7 @@ import { useEventImage } from "../../ai-event/components/event-image";
 type Pt = { x: number; y: number };
 
 /** Cùng bảng màu với trình vẽ của Vigil — vùng thứ i có cùng màu ở hai nơi. */
-const COLORS = ["#4ADE80", "#38BDF8", "#FBBF24", "#F472B6", "#A78BFA", "#FB923C"];
+export const ZONE_COLORS = ["#4ADE80", "#38BDF8", "#FBBF24", "#F472B6", "#A78BFA", "#FB923C"];
 /** Bề rộng hệ toạ độ vẽ (SVG viewBox); chiều cao theo tỉ lệ khung hình. */
 const VW = 1000;
 const KIND_ICON: Record<ZoneKind, string> = {
@@ -24,10 +24,10 @@ const KIND_ICON: Record<ZoneKind, string> = {
 };
 const KINDS: ZoneKind[] = ["area", "stop_line", "direction", "traffic_light"];
 
-const kindOf = (z: CameraZone): ZoneKind => z.kind ?? "area";
+export const kindOf = (z: CameraZone): ZoneKind => z.kind ?? "area";
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const round4 = (v: number) => Math.round(v * 10_000) / 10_000;
-const isLine = (k: ZoneKind) => k === "stop_line" || k === "direction";
+export const isLine = (k: ZoneKind) => k === "stop_line" || k === "direction";
 /** Số điểm cần bấm: vùng ≥ 3; vạch / mũi tên / khung đèn (2 góc chéo) là 2. */
 const pointsNeeded = (k: ZoneKind) => (k === "area" ? 3 : 2);
 
@@ -49,7 +49,7 @@ function polyPath(pts: Pt[], h: number, closed: boolean) {
 }
 
 /** Đường vẽ theo loại vùng — mũi tên có đầu mũi; vạch dừng một chiều có mũi tên chỉ chiều bị tính. */
-function zonePath(z: CameraZone, h: number) {
+export function zonePath(z: CameraZone, h: number) {
 	const k = kindOf(z);
 	const [a, b] = z.polygon;
 	if (k === "direction" && a && b) {
@@ -377,7 +377,7 @@ export function ZoneEditorModal({
 							>
 								<title>{t("aiStation.zone.title", { camera: camera.name })}</title>
 								{zones.map((z, i) => {
-									const color = COLORS[i % COLORS.length];
+									const color = ZONE_COLORS[i % ZONE_COLORS.length];
 									const k = kindOf(z);
 									const active = editing === i;
 									return (
@@ -457,7 +457,7 @@ export function ZoneEditorModal({
 											style={{
 												left: `${p.x * 100}%`,
 												top: `${p.y * 100}%`,
-												borderColor: COLORS[editing % COLORS.length],
+												borderColor: ZONE_COLORS[editing % ZONE_COLORS.length],
 											}}
 											onPointerDown={(e) => startDrag(e, editing, j)}
 											onPointerMove={onMove}
@@ -549,7 +549,7 @@ export function ZoneEditorModal({
 										<div className="flex items-center gap-2">
 											<span
 												className="size-3 shrink-0 rounded-full"
-												style={{ background: COLORS[i % COLORS.length] }}
+												style={{ background: ZONE_COLORS[i % ZONE_COLORS.length] }}
 											/>
 											{k !== "area" && (
 												<span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-[11px]">

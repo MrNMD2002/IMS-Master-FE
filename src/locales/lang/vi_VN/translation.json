@@ -998,7 +998,8 @@
 			"unsupported": "Trình duyệt không phát được luồng H.264 này",
 			"network": "Mất kết nối luồng xem trực tiếp",
 			"cameraOff": "Camera đang tắt",
-			"viaServer": "qua máy chủ CMC"
+			"viaServer": "qua máy chủ CMC",
+			"zones": "Hiện vùng & vạch"
 		},
 		"command": {
 			"name": {
