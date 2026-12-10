@@ -16,6 +16,7 @@ import type {
 	AiStation,
 	AiStationCreateReq,
 	AiStationDetail,
+	AiStationSettings,
 	AiStationUpdateReq,
 	AiStationWithToken,
 } from "#/vigil";
@@ -47,6 +48,8 @@ const real = {
 	/** Vé xem trực tiếp camera (dùng 1 lần, 60 s) → mở WebSocket `ws_path?ticket=…`. */
 	liveTicket: (id: string, cameraId: number) =>
 		apiClient.post<{ ticket: string; ws_path: string }>({ url: `/ai-stations/${id}/cameras/${cameraId}/live` }),
+	/** Cấu hình đầy đủ trạm gửi gần nhất (camera kèm vùng) — cần quyền quản lý trạm / camera. */
+	getSettings: (id: string) => apiClient.get<AiStationSettings>({ url: `/ai-stations/${id}/settings` }),
 	listCommands: (id: string) => apiClient.get<AiCommand[]>({ url: `/ai-stations/${id}/commands` }),
 	listEvents: (params: AiEventQuery) => apiClient.get<AiEventPage>({ url: "/ai-events", params }),
 	getEvent: (eventId: string) => apiClient.get<AiEvent>({ url: `/ai-events/${eventId}` }),

@@ -204,6 +204,43 @@ export interface AiEventStats {
 	max_duration_s?: number | null;
 }
 
+/** Loại vùng vẽ trên camera — `area` (vùng thường) không ghi trong JSON. */
+export type ZoneKind = "area" | "stop_line" | "direction" | "traffic_light";
+
+/** Vạch dừng: chiều xe cắt vạch bị tính (nhìn từ điểm đầu tới điểm cuối). */
+export type LineCross = "both" | "to_left" | "to_right";
+
+/** Một vùng của camera (hợp đồng `Zone`): toạ độ chuẩn hoá 0..1. */
+export interface CameraZone {
+	id: number;
+	name: string;
+	kind?: ZoneKind;
+	polygon: { x: number; y: number }[];
+	/** Vạch dừng: id khung đèn điều khiển; không có = đèn nào đỏ cũng tính. */
+	light_id?: number | null;
+	cross?: LineCross;
+	/** Trường khác trạm gửi — giữ nguyên khi gửi lại. */
+	[extra: string]: unknown;
+}
+
+/** Một camera trong `settings` của trạm (có nguồn RTSP — chỉ người quản lý xem được). */
+export interface StationSettingsCamera {
+	id: number;
+	name: string;
+	enabled: boolean;
+	zones?: CameraZone[];
+	plugins?: { name: string; enabled: boolean; params?: Record<string, unknown> }[];
+}
+
+/** `GET /ai-stations/{id}/settings` — cấu hình đầy đủ trạm gửi gần nhất. */
+export interface AiStationSettings {
+	rev: string | null;
+	received_at: string | null;
+	retention_days: number;
+	cameras: StationSettingsCamera[];
+	plugins: { name: string; enabled: boolean; params?: Record<string, unknown> }[];
+}
+
 /** Lệnh CMC gửi xuống trạm (`POST /ai-stations/{id}/commands`). */
 export type AiCommandName =
 	| "camera_enable"

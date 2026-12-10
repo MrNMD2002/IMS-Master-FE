@@ -1,13 +1,17 @@
+import { useQuery } from "@tanstack/react-query";
 import { Modal, Switch, Tooltip } from "antd";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { AiStation, StationCamera } from "#/vigil";
+import type { AiStation, CameraZone, StationCamera } from "#/vigil";
 import aiStationService from "@/api/services/aiStationService";
 import cameraService from "@/api/services/cameraService";
 import { Icon } from "@/components/icon";
+import { P } from "@/constants/permission";
 import { GLOBAL_CONFIG } from "@/global-config";
+import { useCan } from "@/store/userStore";
 import { Button } from "@/ui/button";
 import { classColor, classLabel } from "../../ai-event/components/event-meta";
+import { isLine, kindOf, ZONE_COLORS, zonePath } from "./zone-editor";
 
 /**
  * Xem trực tiếp camera của trạm (hợp đồng `Vigil-Master/docs/cmc-contract.md` mục 5).
@@ -219,6 +223,7 @@ function useOverlay(
 	boxesRef: React.RefObject<{ at: number; boxes: LiveBox[] }>,
 	enabled: boolean,
 	label: (c: string) => string,
+	zones: CameraZone[] | null,
 ) {
 	useEffect(() => {
 		let raf = 0;
@@ -234,7 +239,7 @@ function useOverlay(
 			const { at, boxes } = boxesRef.current;
 			const fresh = enabled && performance.now() - at < BOX_TTL;
 			const sizeChanged = cv.width !== Math.round(cw * dpr) || cv.height !== Math.round(ch * dpr);
-			if (!sizeChanged && at === lastAt && fresh) return;
+			if (!sizeChanged && at === lastAt && (fresh || (zones && v.videoWidth))) return;
 			lastAt = at;
 			cv.width = Math.round(cw * dpr);
 			cv.height = Math.round(ch * dpr);
@@ -242,12 +247,14 @@ function useOverlay(
 			if (!ctx) return;
 			ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 			ctx.clearRect(0, 0, cw, ch);
-			if (!fresh || !v.videoWidth) return;
+			if (!v.videoWidth) return;
 			const scale = Math.min(cw / v.videoWidth, ch / v.videoHeight);
 			const w = v.videoWidth * scale;
 			const h = v.videoHeight * scale;
 			const ox = (cw - w) / 2;
 			const oy = (ch - h) / 2;
+			if (zones) drawZones(ctx, zones, ox, oy, w, h);
+			if (!fresh) return;
 			ctx.font = "600 12px system-ui, sans-serif";
 			ctx.lineWidth = 2;
 			for (const b of boxes) {
@@ -269,7 +276,41 @@ function useOverlay(
 		};
 		raf = requestAnimationFrame(draw);
 		return () => cancelAnimationFrame(raf);
-	}, [videoRef, canvasRef, boxesRef, enabled, label]);
+	}, [videoRef, canvasRef, boxesRef, enabled, label, zones]);
+}
+
+/** Vùng / vạch / mũi tên / khung đèn của camera, cùng màu và cách vẽ với trình vẽ vùng. */
+function drawZones(ctx: CanvasRenderingContext2D, zones: CameraZone[], ox: number, oy: number, w: number, h: number) {
+	// Đường vẽ tính trong hệ 1000 × (1000·cao/rộng) rồi co về khung ảnh đang hiện.
+	const k = w / 1000;
+	ctx.save();
+	ctx.translate(ox, oy);
+	ctx.scale(k, k);
+	ctx.lineJoin = "round";
+	ctx.lineCap = "round";
+	ctx.font = `600 ${12 / k}px system-ui, sans-serif`;
+	zones.forEach((z, i) => {
+		const color = ZONE_COLORS[i % ZONE_COLORS.length];
+		const line = isLine(kindOf(z));
+		const path = new Path2D(zonePath(z, (1000 * h) / w));
+		if (!line) {
+			ctx.fillStyle = `${color}22`;
+			ctx.fill(path);
+		}
+		ctx.strokeStyle = color;
+		ctx.lineWidth = (kindOf(z) === "stop_line" ? 3 : 2) / k;
+		ctx.stroke(path);
+		const p = z.polygon[0];
+		if (p && z.name) {
+			const x = p.x * 1000 + 4 / k;
+			const y = Math.max((p.y * 1000 * h) / w - 6 / k, 14 / k);
+			ctx.fillStyle = "#000a";
+			ctx.fillText(z.name, x + 1 / k, y + 1 / k);
+			ctx.fillStyle = color;
+			ctx.fillText(z.name, x, y);
+		}
+	});
+	ctx.restore();
 }
 
 export function LiveViewModal({
@@ -287,6 +328,19 @@ export function LiveViewModal({
 	const { t } = useTranslation();
 	const [attempt, setAttempt] = useState(0);
 	const [showBoxes, setShowBoxes] = useState(true);
+	const [showZones, setShowZones] = useState(true);
+	// Vùng lấy từ cấu hình trạm gửi lên — cần quyền quản lý trạm / camera mới đọc được.
+	const can = useCan();
+	const canZones = !!station && (can(P.AI_STATION_MANAGE) || can(P.CAMERA_MANAGE));
+	const settings = useQuery({
+		queryKey: ["ai-station", "settings", station?.id],
+		queryFn: () => aiStationService.getSettings(station?.id ?? ""),
+		enabled: open && canZones,
+		staleTime: 30_000,
+	});
+	const camZones = settings.data?.cameras.find((c) => c.id === camera.id)?.zones;
+	const zones = useMemo(() => camZones ?? [], [camZones]);
+	const hasZones = canZones && zones.length > 0;
 	const canvasRef = useRef<HTMLCanvasElement>(null);
 	const wrapRef = useRef<HTMLDivElement>(null);
 	const { videoRef, boxesRef, status, message, info, lag } = useLivePlayer(
@@ -296,7 +350,7 @@ export function LiveViewModal({
 		attempt,
 	);
 	const label = useCallback((c: string) => classLabel(t, c), [t]);
-	useOverlay(videoRef, canvasRef, boxesRef, showBoxes, label);
+	useOverlay(videoRef, canvasRef, boxesRef, showBoxes, label, hasZones && showZones ? zones : null);
 
 	const errorText =
 		message === "unsupported"
@@ -369,6 +423,12 @@ export function LiveViewModal({
 					<Switch size="small" checked={showBoxes} onChange={setShowBoxes} aria-label={t("aiStation.live.boxes")} />
 					{t("aiStation.live.boxes")}
 				</span>
+				{hasZones && (
+					<span className="flex items-center gap-2">
+						<Switch size="small" checked={showZones} onChange={setShowZones} aria-label={t("aiStation.live.zones")} />
+						{t("aiStation.live.zones")}
+					</span>
+				)}
 				{info && (
 					<span>
 						{info.width && info.height ? `${info.width}×${info.height} · ` : ""}H.264

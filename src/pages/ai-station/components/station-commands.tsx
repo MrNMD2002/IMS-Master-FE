@@ -14,6 +14,7 @@ import { Button } from "@/ui/button";
 import { fmtDateTime } from "@/utils/format";
 import { useEventImage } from "../../ai-event/components/event-image";
 import { LiveViewModal } from "./live-view";
+import { ZoneEditorModal } from "./zone-editor";
 
 const STATUS_COLOR: Record<AiCommand["status"], string> = {
 	ok: "success",
@@ -71,6 +72,7 @@ export function CameraControls({
 	/** Trạng thái người vừa bấm — hiện ngay, tới khi dữ liệu trạm gửi về khớp. */
 	const [want, setWant] = useState<boolean | null>(null);
 	const [live, setLive] = useState(false);
+	const [zonesOpen, setZonesOpen] = useState(false);
 	const send = useSendCommand(station, setSnapshot, () => setWant(null));
 	useEffect(() => {
 		if (want === null) return;
@@ -151,7 +153,21 @@ export function CameraControls({
 					<Icon icon="solar:play-circle-linear" size={18} />
 				</Button>
 			</Tooltip>
+			<Tooltip title={locked ? why : t("aiStation.zone.open")}>
+				<Button
+					variant="ghost"
+					size="icon"
+					disabled={locked}
+					onClick={() => setZonesOpen(true)}
+					aria-label={t("aiStation.zone.open")}
+				>
+					<Icon icon="mdi:vector-polygon" size={18} />
+				</Button>
+			</Tooltip>
 			<SnapshotModal command={snapshot} onClose={() => setSnapshot(null)} />
+			{zonesOpen && (
+				<ZoneEditorModal station={station} camera={camera} open={zonesOpen} onClose={() => setZonesOpen(false)} />
+			)}
 			{live && <LiveViewModal station={station} camera={camera} open={live} onClose={() => setLive(false)} />}
 		</div>
 	);
