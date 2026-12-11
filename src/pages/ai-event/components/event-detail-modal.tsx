@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Descriptions, Modal, Progress, Segmented, Skeleton, Switch, Table, Typography } from "antd";
+import { Descriptions, Modal, Progress, Skeleton, Switch, Table, Typography } from "antd";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
@@ -31,12 +31,21 @@ const fmtExtra = (v: unknown): string => {
 };
 
 /** Chi tiết một sự kiện AI: ảnh lớn + khung nhận diện, độ tin cậy, đối tượng, `extra`. */
-export default function EventDetailModal({ event, onClose }: { event: AiEvent | null; onClose: () => void }) {
+export default function EventDetailModal({
+	event,
+	onClose,
+	startWithClip = false,
+}: {
+	event: AiEvent | null;
+	onClose: () => void;
+	/** Mở thẳng video bằng chứng (bấm ô video trong danh sách). */
+	startWithClip?: boolean;
+}) {
 	const { t } = useTranslation();
 	const label = useClassLabel();
 	const [showBoxes, setShowBoxes] = useState(true);
 	/** Sự kiện đang xem video (đổi sự kiện thì tự về ảnh). */
-	const [clipOf, setClipOf] = useState<string | null>(null);
+	const [pick, setPick] = useState<{ id: string; view: "image" | "clip" } | null>(null);
 
 	// Lấy lại chi tiết mới nhất (danh sách có thể đã cũ).
 	const { data, isLoading } = useQuery({
@@ -52,7 +61,8 @@ export default function EventDetailModal({ event, onClose }: { event: AiEvent | 
 	});
 	const e = data ?? event;
 	const recent = !!e && Date.now() - e.captured_at.wall_us / 1000 < 120_000;
-	const shown = e?.clip_url && clipOf === e.event_id ? "clip" : "image";
+	const want = pick && pick.id === e?.event_id ? pick.view : startWithClip ? "clip" : "image";
+	const shown = e?.clip_url && want === "clip" ? "clip" : "image";
 	// fmtDateTime nhận số = giây epoch.
 	const wallS = e ? e.captured_at.wall_us / 1e6 : 0;
 	const latency = e ? Math.max(0, Math.round((e.sent_at - e.captured_at.wall_us) / 1000)) : 0;
@@ -101,24 +111,27 @@ export default function EventDetailModal({ event, onClose }: { event: AiEvent | 
 					<div className="flex flex-col gap-3">
 						{(e.clip_url || recent) && (
 							<div className="flex items-center gap-3">
-								<Segmented
-									size="small"
-									value={shown}
-									onChange={(v) => setClipOf(v === "clip" ? e.event_id : null)}
-									options={[
-										{
-											value: "image",
-											label: t("aiEvent.clip.image"),
-											icon: <Icon icon="solar:gallery-linear" size={14} />,
-										},
-										{
-											value: "clip",
-											label: t("aiEvent.clip.video"),
-											icon: <Icon icon="solar:videocamera-record-linear" size={14} />,
-											disabled: !e.clip_url,
-										},
-									]}
-								/>
+								<div className="inline-flex rounded-md border p-0.5 text-sm">
+									{(
+										[
+											["image", "aiEvent.clip.image", "solar:gallery-linear"],
+											["clip", "aiEvent.clip.video", "solar:videocamera-record-linear"],
+										] as const
+									).map(([v, label, icon]) => (
+										<button
+											key={v}
+											type="button"
+											disabled={v === "clip" && !e.clip_url}
+											onClick={() => setPick({ id: e.event_id, view: v })}
+											className={`inline-flex items-center gap-1 rounded px-3 py-1 transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+												shown === v ? "bg-primary text-white" : "text-text-secondary hover:text-text-primary"
+											}`}
+										>
+											<Icon icon={icon} size={14} />
+											{t(label)}
+										</button>
+									))}
+								</div>
 								{!e.clip_url && <span className="text-xs text-text-secondary">{t("aiEvent.clip.pending")}</span>}
 							</div>
 						)}
@@ -139,7 +152,7 @@ export default function EventDetailModal({ event, onClose }: { event: AiEvent | 
 							/>
 						)}
 						<div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-							<span className="inline-flex items-center gap-2">
+							<span className={`inline-flex items-center gap-2 ${shown === "clip" ? "invisible" : ""}`}>
 								<Switch id="ai-event-boxes" size="small" checked={showBoxes} onChange={setShowBoxes} />
 								<label htmlFor="ai-event-boxes" className="cursor-pointer">
 									{t("aiEvent.showBoxes")}

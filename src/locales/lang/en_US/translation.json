@@ -1266,7 +1266,10 @@
 			"failed": "Could not load the evidence video",
 			"download": "Download video",
 			"pending": "The station is sending the evidence video…",
-			"shaHint": "SHA-256 of the video file as received by the server — compare it to show the video was not altered"
+			"shaHint": "SHA-256 of the video file as received by the server — compare it to show the video was not altered",
+			"play": "Play evidence video",
+			"sending": "Sending…",
+			"none": "None"
 		}
 	},
 	"aiPlugin": {

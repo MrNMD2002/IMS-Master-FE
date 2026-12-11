@@ -1266,7 +1266,10 @@
 			"failed": "Không tải được video bằng chứng",
 			"download": "Tải video",
 			"pending": "Video bằng chứng đang được trạm gửi lên…",
-			"shaHint": "Mã băm SHA-256 của tệp video máy chủ đã nhận — đối chiếu để chứng minh video không bị sửa"
+			"shaHint": "Mã băm SHA-256 của tệp video máy chủ đã nhận — đối chiếu để chứng minh video không bị sửa",
+			"play": "Xem video bằng chứng",
+			"sending": "Đang gửi…",
+			"none": "Không có"
 		}
 	},
 	"aiPlugin": {
