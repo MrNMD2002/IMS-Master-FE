@@ -22,6 +22,7 @@ import EventTable from "../ai-event/components/event-table";
 import PluginSwitch from "./components/plugin-switch";
 import PulseStrip from "./components/pulse-strip";
 import StationCameras from "./components/station-cameras";
+import StationClips from "./components/station-clips";
 import { CommandHistory } from "./components/station-commands";
 import { PairingTokenModal, StationFormModal } from "./components/station-modals";
 import StationOverview, { type CameraFilter } from "./components/station-overview";
@@ -412,6 +413,9 @@ export default function AiStationDetailPage() {
 									</Descriptions>
 									<div className="mt-5 border-t pt-5">
 										<StationRetention station={st} canManage={canManage} />
+									</div>
+									<div className="mt-5 border-t pt-5">
+										<StationClips station={st} canManage={canManage} />
 									</div>
 								</CardContent>
 							</Card>

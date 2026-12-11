@@ -1134,6 +1134,14 @@
 				"to_left": "One way: right → left",
 				"to_right": "One way: left → right"
 			}
+		},
+		"clips": {
+			"title": "Evidence video",
+			"hint": "Each event comes with a short video around the moment of the violation. Consecutive events of the same camera share one clip (up to 60 seconds); each camera keeps at most 60 clips per hour.",
+			"enabled": "Record video",
+			"before": "Before",
+			"after": "After",
+			"saved": "Evidence video settings updated"
 		}
 	},
 	"aiEvent": {
@@ -1250,6 +1258,15 @@
 			"unconfirmed": "unconfirmed ({{score}}) — check the image",
 			"unconfirmedShort": "unconfirmed: {{plate}}",
 			"votes": "{{votes}}/{{frames}} frames voted"
+		},
+		"clip": {
+			"image": "Image",
+			"video": "Video",
+			"loading": "Loading evidence video…",
+			"failed": "Could not load the evidence video",
+			"download": "Download video",
+			"pending": "The station is sending the evidence video…",
+			"shaHint": "SHA-256 of the video file as received by the server — compare it to show the video was not altered"
 		}
 	},
 	"aiPlugin": {

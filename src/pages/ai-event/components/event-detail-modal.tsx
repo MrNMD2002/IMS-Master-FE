@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Descriptions, Modal, Progress, Skeleton, Switch, Table, Typography } from "antd";
+import { Descriptions, Modal, Progress, Segmented, Skeleton, Switch, Table, Typography } from "antd";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
@@ -7,6 +7,7 @@ import type { AiEvent, AiObject } from "#/vigil";
 import aiStationService, { eventImageUrl } from "@/api/services/aiStationService";
 import { Icon } from "@/components/icon";
 import { fmtDateTime, fmtDuration, fmtFromNow, fmtMinutes } from "@/utils/format";
+import EventClip from "./event-clip";
 import EventImage from "./event-image";
 import {
 	classColor,
@@ -34,6 +35,8 @@ export default function EventDetailModal({ event, onClose }: { event: AiEvent | 
 	const { t } = useTranslation();
 	const label = useClassLabel();
 	const [showBoxes, setShowBoxes] = useState(true);
+	/** Sự kiện đang xem video (đổi sự kiện thì tự về ảnh). */
+	const [clipOf, setClipOf] = useState<string | null>(null);
 
 	// Lấy lại chi tiết mới nhất (danh sách có thể đã cũ).
 	const { data, isLoading } = useQuery({
@@ -41,8 +44,15 @@ export default function EventDetailModal({ event, onClose }: { event: AiEvent | 
 		queryFn: () => aiStationService.getEvent(event?.event_id as string),
 		enabled: !!event,
 		staleTime: 60_000,
+		// Sự kiện vừa xảy ra: clip tới sau — hỏi lại tới khi có (tối đa 2 phút sau sự kiện).
+		refetchInterval: (q) => {
+			const d = q.state.data;
+			return d && !d.clip_url && Date.now() - d.captured_at.wall_us / 1000 < 120_000 ? 10_000 : false;
+		},
 	});
 	const e = data ?? event;
+	const recent = !!e && Date.now() - e.captured_at.wall_us / 1000 < 120_000;
+	const shown = e?.clip_url && clipOf === e.event_id ? "clip" : "image";
 	// fmtDateTime nhận số = giây epoch.
 	const wallS = e ? e.captured_at.wall_us / 1e6 : 0;
 	const latency = e ? Math.max(0, Math.round((e.sent_at - e.captured_at.wall_us) / 1000)) : 0;
@@ -89,7 +99,36 @@ export default function EventDetailModal({ event, onClose }: { event: AiEvent | 
 			{e && (
 				<div className="grid grid-cols-1 gap-5 pt-2 lg:grid-cols-[minmax(0,1fr)_340px]">
 					<div className="flex flex-col gap-3">
-						{isLoading && !e.image_url ? (
+						{(e.clip_url || recent) && (
+							<div className="flex items-center gap-3">
+								<Segmented
+									size="small"
+									value={shown}
+									onChange={(v) => setClipOf(v === "clip" ? e.event_id : null)}
+									options={[
+										{
+											value: "image",
+											label: t("aiEvent.clip.image"),
+											icon: <Icon icon="solar:gallery-linear" size={14} />,
+										},
+										{
+											value: "clip",
+											label: t("aiEvent.clip.video"),
+											icon: <Icon icon="solar:videocamera-record-linear" size={14} />,
+											disabled: !e.clip_url,
+										},
+									]}
+								/>
+								{!e.clip_url && <span className="text-xs text-text-secondary">{t("aiEvent.clip.pending")}</span>}
+							</div>
+						)}
+						{shown === "clip" && e.clip_url ? (
+							<EventClip
+								src={e.clip_url}
+								sha256={e.clip_sha256}
+								name={`${e.camera_name}-${fmtDateTime(wallS, "YYYYMMDD-HHmmss")}.mp4`}
+							/>
+						) : isLoading && !e.image_url ? (
 							<Skeleton.Image active className="!aspect-video !h-auto !w-full" />
 						) : (
 							<EventImage
