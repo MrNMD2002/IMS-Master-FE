@@ -39,6 +39,11 @@ export default function EventTable({
 	const [page, setPage] = useState(1);
 	const [pageSize, setPageSize] = useState(defaultPageSize);
 	const [viewing, setViewing] = useState<AiEvent | null>(null);
+	const [withClip, setWithClip] = useState(false);
+	const open = (e: AiEvent, clip = false) => {
+		setWithClip(clip);
+		setViewing(e);
+	};
 
 	const filterKey = JSON.stringify(filters);
 	// Đổi bộ lọc → về trang 1.
@@ -79,6 +84,12 @@ export default function EventTable({
 			render: (_, e) => (
 				<EventImage src={e.image_url} objects={e.objects} compact className="w-[120px]" alt={e.camera_name} />
 			),
+		},
+		{
+			title: t("aiEvent.clip.video"),
+			key: "clip",
+			width: 96,
+			render: (_, e) => <ClipCell event={e} onOpen={() => open(e, true)} />,
 		},
 		{
 			title: t("aiEvent.field.time"),
@@ -140,7 +151,7 @@ export default function EventTable({
 				loading={isFetching && !data}
 				columns={columns}
 				dataSource={data?.items ?? []}
-				onRow={(e) => ({ onClick: () => setViewing(e), className: "cursor-pointer" })}
+				onRow={(e) => ({ onClick: () => open(e), className: "cursor-pointer" })}
 				locale={{ emptyText: <EmptyState text={t("aiEvent.empty")} icon="solar:bell-off-bold-duotone" /> }}
 				pagination={{
 					current: page,
@@ -155,7 +166,33 @@ export default function EventTable({
 					},
 				}}
 			/>
-			<EventDetailModal event={viewing} onClose={() => setViewing(null)} />
+			<EventDetailModal event={viewing} startWithClip={withClip} onClose={() => setViewing(null)} />
 		</>
+	);
+}
+
+/** Ô video bằng chứng trong danh sách: có video → nút phát (mở chi tiết ở thẻ Video); sự kiện vừa xảy ra → đang gửi. */
+function ClipCell({ event: e, onOpen }: { event: AiEvent; onOpen: () => void }) {
+	const { t } = useTranslation();
+	if (e.clip_url)
+		return (
+			<button
+				type="button"
+				title={t("aiEvent.clip.play")}
+				onClick={(ev) => {
+					ev.stopPropagation();
+					onOpen();
+				}}
+				className="flex h-[68px] w-[84px] flex-col items-center justify-center gap-1 rounded-md bg-black/85 text-white transition-colors hover:bg-primary"
+			>
+				<Icon icon="solar:play-bold" size={22} />
+				<span className="text-[11px]">{t("aiEvent.clip.video")}</span>
+			</button>
+		);
+	const recent = Date.now() - e.captured_at.wall_us / 1000 < 120_000;
+	return (
+		<span className="flex h-[68px] w-[84px] items-center justify-center rounded-md border border-dashed text-center text-[11px] text-text-secondary">
+			{recent ? t("aiEvent.clip.sending") : t("aiEvent.clip.none")}
+		</span>
 	);
 }
