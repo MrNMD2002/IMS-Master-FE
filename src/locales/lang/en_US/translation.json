@@ -1269,7 +1269,8 @@
 			"shaHint": "SHA-256 of the video file as received by the server — compare it to show the video was not altered",
 			"play": "Play evidence video",
 			"sending": "Sending…",
-			"none": "None"
+			"none": "None",
+			"noBoxes": "This video has no detection boxes (recorded before the station sent them)"
 		}
 	},
 	"aiPlugin": {

@@ -71,5 +71,23 @@ export const eventImageUrl = async (src: string): Promise<{ url: string; blob: b
 	return { url: URL.createObjectURL(res.data), blob: true };
 };
 
+/** Khung nhận dạng theo thời gian của clip: `t` = ms từ giây 0 của clip; box = [lớp, điểm, x1, y1, x2, y2] chuẩn hoá. */
+export interface ClipBoxes {
+	v: 1;
+	t0_ms?: number;
+	frames: { t: number; b: [string, number, number, number, number, number][] }[];
+}
+
+/** Khung nhận dạng của clip (`/ai-events/{id}/clip-boxes`); clip cũ không có khung → `null`. */
+export const eventClipBoxes = async (src: string): Promise<ClipBoxes | null> => {
+	if (!src.startsWith("/")) return null;
+	try {
+		const res = await apiClient.get<AxiosResponse<ClipBoxes>>({ url: src, raw: true, silent: true });
+		return Array.isArray(res.data?.frames) ? res.data : null;
+	} catch {
+		return null;
+	}
+};
+
 export const isVigilMock = GLOBAL_CONFIG.vigilMock;
 export default aiStationService;

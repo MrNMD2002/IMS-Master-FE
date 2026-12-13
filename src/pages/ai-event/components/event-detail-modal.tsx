@@ -140,6 +140,7 @@ export default function EventDetailModal({
 								src={e.clip_url}
 								sha256={e.clip_sha256}
 								name={`${e.camera_name}-${fmtDateTime(wallS, "YYYYMMDD-HHmmss")}.mp4`}
+								showBoxes={showBoxes}
 							/>
 						) : isLoading && !e.image_url ? (
 							<Skeleton.Image active className="!aspect-video !h-auto !w-full" />
@@ -152,7 +153,7 @@ export default function EventDetailModal({
 							/>
 						)}
 						<div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-							<span className={`inline-flex items-center gap-2 ${shown === "clip" ? "invisible" : ""}`}>
+							<span className="inline-flex items-center gap-2">
 								<Switch id="ai-event-boxes" size="small" checked={showBoxes} onChange={setShowBoxes} />
 								<label htmlFor="ai-event-boxes" className="cursor-pointer">
 									{t("aiEvent.showBoxes")}
