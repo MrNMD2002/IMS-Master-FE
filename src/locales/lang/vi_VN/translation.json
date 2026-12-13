@@ -1269,7 +1269,8 @@
 			"shaHint": "Mã băm SHA-256 của tệp video máy chủ đã nhận — đối chiếu để chứng minh video không bị sửa",
 			"play": "Xem video bằng chứng",
 			"sending": "Đang gửi…",
-			"none": "Không có"
+			"none": "Không có",
+			"noBoxes": "Video này chưa có khung nhận dạng (ghi trước khi trạm gửi kèm khung)"
 		}
 	},
 	"aiPlugin": {

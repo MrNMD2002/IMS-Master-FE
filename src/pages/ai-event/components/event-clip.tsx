@@ -1,21 +1,60 @@
 import { Tooltip, Typography } from "antd";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { eventImageUrl } from "@/api/services/aiStationService";
+import { type ClipBoxes, eventClipBoxes, eventImageUrl } from "@/api/services/aiStationService";
 import EmptyState from "@/components/cmc/empty-state";
 import { Icon } from "@/components/icon";
+import { classColor, useClassLabel } from "./event-meta";
+
+/** Khung nhận dạng cách thời điểm đang phát quá chừng này (ms) thì không vẽ — trạm mất khung / lag. */
+const MAX_GAP_MS = 500;
+
+const pct = (v: number) => `${Math.min(100, Math.max(0, v * 100))}%`;
+
+/** Khung nhận dạng gần nhất không muộn hơn `ms` (tìm nhị phân; `frames` xếp theo `t`). */
+export function boxesAt(frames: ClipBoxes["frames"], ms: number) {
+	let lo = 0;
+	let hi = frames.length - 1;
+	let found = -1;
+	while (lo <= hi) {
+		const mid = (lo + hi) >> 1;
+		if (frames[mid].t <= ms) {
+			found = mid;
+			lo = mid + 1;
+		} else hi = mid - 1;
+	}
+	return found >= 0 && ms - frames[found].t <= MAX_GAP_MS ? frames[found].b : [];
+}
 
 /**
  * Clip video bằng chứng của sự kiện (MP4, mặc định 5 s trước tới 10 s sau). Tải kèm token như ảnh
  * rồi phát từ blob; kèm SHA-256 của tệp để đối chiếu khi cần dùng làm bằng chứng.
+ * Khung nhận dạng do trạm gửi kèm được vẽ đè theo thời điểm đang phát — tệp video giữ nguyên.
  */
-export default function EventClip({ src, sha256, name }: { src: string; sha256?: string | null; name: string }) {
+export default function EventClip({
+	src,
+	sha256,
+	name,
+	showBoxes = true,
+}: {
+	src: string;
+	sha256?: string | null;
+	name: string;
+	showBoxes?: boolean;
+}) {
 	const { t } = useTranslation();
+	const label = useClassLabel();
 	const [url, setUrl] = useState<string | null>(null);
 	const [failed, setFailed] = useState(false);
+	const [boxes, setBoxes] = useState<ClipBoxes | null | undefined>(undefined);
+	const [ms, setMs] = useState(0);
+	const [ratio, setRatio] = useState<number | null>(null);
+	const video = useRef<HTMLVideoElement>(null);
+
 	useEffect(() => {
 		setUrl(null);
 		setFailed(false);
+		setRatio(null);
 		let alive = true;
 		let blobUrl: string | null = null;
 		eventImageUrl(src)
@@ -31,11 +70,86 @@ export default function EventClip({ src, sha256, name }: { src: string; sha256?:
 		};
 	}, [src]);
 
+	useEffect(() => {
+		setBoxes(undefined);
+		let alive = true;
+		eventClipBoxes(`${src}-boxes`)
+			.then((b) => alive && setBoxes(b))
+			.catch(() => alive && setBoxes(null));
+		return () => {
+			alive = false;
+		};
+	}, [src]);
+
+	// Theo dõi thời điểm đang phát từng khung hình (requestVideoFrameCallback), dự phòng bằng rAF.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: `url` đổi = phần tử video mới
+	useEffect(() => {
+		const v = video.current;
+		if (!v || !boxes || !showBoxes) return;
+		let stop = false;
+		let handle = 0;
+		const rvfc = "requestVideoFrameCallback" in v;
+		const tick = () => {
+			if (stop) return;
+			setMs(v.currentTime * 1000);
+			handle = rvfc ? v.requestVideoFrameCallback(tick) : requestAnimationFrame(tick);
+		};
+		tick();
+		const sync = () => setMs(v.currentTime * 1000);
+		v.addEventListener("seeked", sync);
+		return () => {
+			stop = true;
+			if (rvfc) v.cancelVideoFrameCallback(handle);
+			else cancelAnimationFrame(handle);
+			v.removeEventListener("seeked", sync);
+		};
+	}, [boxes, showBoxes, url]);
+
 	if (failed) return <EmptyState text={t("aiEvent.clip.failed")} />;
+	const shown = showBoxes && boxes ? boxesAt(boxes.frames, ms) : [];
 	return (
 		<div className="flex flex-col gap-2">
 			{url ? (
-				<video src={url} controls autoPlay muted playsInline className="aspect-video w-full rounded-md bg-black" />
+				// Khung chứa theo đúng tỉ lệ video → toạ độ chuẩn hoá đặt theo % là khớp hình.
+				<div className="relative w-full overflow-hidden rounded-md bg-black" style={{ aspectRatio: ratio ?? 16 / 9 }}>
+					<video
+						ref={video}
+						src={url}
+						controls
+						autoPlay
+						muted
+						playsInline
+						className="absolute inset-0 h-full w-full"
+						onLoadedMetadata={(e) => {
+							const v = e.currentTarget;
+							if (v.videoWidth && v.videoHeight) setRatio(v.videoWidth / v.videoHeight);
+						}}
+					/>
+					{shown.map(([cls, score, x1, y1, x2, y2], i) => {
+						const color = classColor(cls);
+						return (
+							<div
+								key={i}
+								className="pointer-events-none absolute"
+								style={{
+									left: pct(x1),
+									top: pct(y1),
+									width: pct(x2 - x1),
+									height: pct(y2 - y1),
+									border: `2px solid ${color}`,
+									boxShadow: "0 0 0 1px rgba(0,0,0,.35)",
+								}}
+							>
+								<span
+									className="absolute left-[-2px] whitespace-nowrap rounded-sm px-1 py-px text-[11px] font-semibold leading-tight text-white"
+									style={y1 < 0.05 ? { background: color, top: 0 } : { background: color, bottom: "100%" }}
+								>
+									{label(cls)} {Math.round(score * 100)}%
+								</span>
+							</div>
+						);
+					})}
+				</div>
 			) : (
 				<div className="flex aspect-video w-full items-center justify-center rounded-md bg-black text-sm text-white/70">
 					<Icon icon="svg-spinners:180-ring" size={20} className="mr-2" />
@@ -52,6 +166,7 @@ export default function EventClip({ src, sha256, name }: { src: string; sha256?:
 				) : (
 					<span />
 				)}
+				{boxes === null && showBoxes && <span>{t("aiEvent.clip.noBoxes")}</span>}
 				{url && (
 					<a href={url} download={name} className="inline-flex items-center gap-1 text-primary">
 						<Icon icon="solar:download-minimalistic-linear" size={16} />
