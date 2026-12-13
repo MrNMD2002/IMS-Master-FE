@@ -75,6 +75,8 @@ export const eventImageUrl = async (src: string): Promise<{ url: string; blob: b
 export interface ClipBoxes {
 	v: 1;
 	t0_ms?: number;
+	/** Độ trễ (ms) từ lúc camera quay tới lúc khung nhận dạng được đóng dấu thời gian, nếu trạm đo được. */
+	lag_ms?: number;
 	frames: { t: number; b: [string, number, number, number, number, number][] }[];
 }
 

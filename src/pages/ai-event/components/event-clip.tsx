@@ -9,6 +9,13 @@ import { classColor, useClassLabel } from "./event-meta";
 /** Khung nhận dạng cách thời điểm đang phát quá chừng này (ms) thì không vẽ — trạm mất khung / lag. */
 const MAX_GAP_MS = 500;
 
+/**
+ * Trạm đóng dấu thời gian khung nhận dạng lúc giải mã xong, muộn hơn lúc camera quay; giây 0 của
+ * clip lấy từ luồng ghi thẳng nên gần như không trễ. Đo trên trạm chạy thử (camera 1080p, giải mã
+ * NVDEC): khung khớp hình nhất khi lệch +900 ms. Trạm gửi `lag_ms` thì dùng số đó.
+ */
+export const DEFAULT_LAG_MS = 900;
+
 const pct = (v: number) => `${Math.min(100, Math.max(0, v * 100))}%`;
 
 /** Khung nhận dạng gần nhất không muộn hơn `ms` (tìm nhị phân; `frames` xếp theo `t`). */
@@ -106,7 +113,7 @@ export default function EventClip({
 	}, [boxes, showBoxes, url]);
 
 	if (failed) return <EmptyState text={t("aiEvent.clip.failed")} />;
-	const shown = showBoxes && boxes ? boxesAt(boxes.frames, ms) : [];
+	const shown = showBoxes && boxes ? boxesAt(boxes.frames, ms + (boxes.lag_ms ?? DEFAULT_LAG_MS)) : [];
 	return (
 		<div className="flex flex-col gap-2">
 			{url ? (
