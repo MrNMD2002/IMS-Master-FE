@@ -31,21 +31,10 @@ const fmtExtra = (v: unknown): string => {
 };
 
 /** Chi tiết một sự kiện AI: ảnh lớn + khung nhận diện, độ tin cậy, đối tượng, `extra`. */
-export default function EventDetailModal({
-	event,
-	onClose,
-	startWithClip = false,
-}: {
-	event: AiEvent | null;
-	onClose: () => void;
-	/** Mở thẳng video bằng chứng (bấm ô video trong danh sách). */
-	startWithClip?: boolean;
-}) {
+export default function EventDetailModal({ event, onClose }: { event: AiEvent | null; onClose: () => void }) {
 	const { t } = useTranslation();
 	const label = useClassLabel();
 	const [showBoxes, setShowBoxes] = useState(true);
-	/** Sự kiện đang xem video (đổi sự kiện thì tự về ảnh). */
-	const [pick, setPick] = useState<{ id: string; view: "image" | "clip" } | null>(null);
 
 	// Lấy lại chi tiết mới nhất (danh sách có thể đã cũ).
 	const { data, isLoading } = useQuery({
@@ -61,8 +50,6 @@ export default function EventDetailModal({
 	});
 	const e = data ?? event;
 	const recent = !!e && Date.now() - e.captured_at.wall_us / 1000 < 120_000;
-	const want = pick && pick.id === e?.event_id ? pick.view : startWithClip ? "clip" : "image";
-	const shown = e?.clip_url && want === "clip" ? "clip" : "image";
 	// fmtDateTime nhận số = giây epoch.
 	const wallS = e ? e.captured_at.wall_us / 1e6 : 0;
 	const latency = e ? Math.max(0, Math.round((e.sent_at - e.captured_at.wall_us) / 1000)) : 0;
@@ -109,40 +96,7 @@ export default function EventDetailModal({
 			{e && (
 				<div className="grid grid-cols-1 gap-5 pt-2 lg:grid-cols-[minmax(0,1fr)_340px]">
 					<div className="flex flex-col gap-3">
-						{(e.clip_url || recent) && (
-							<div className="flex items-center gap-3">
-								<div className="inline-flex rounded-md border p-0.5 text-sm">
-									{(
-										[
-											["image", "aiEvent.clip.image", "solar:gallery-linear"],
-											["clip", "aiEvent.clip.video", "solar:videocamera-record-linear"],
-										] as const
-									).map(([v, label, icon]) => (
-										<button
-											key={v}
-											type="button"
-											disabled={v === "clip" && !e.clip_url}
-											onClick={() => setPick({ id: e.event_id, view: v })}
-											className={`inline-flex items-center gap-1 rounded px-3 py-1 transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
-												shown === v ? "bg-primary text-white" : "text-text-secondary hover:text-text-primary"
-											}`}
-										>
-											<Icon icon={icon} size={14} />
-											{t(label)}
-										</button>
-									))}
-								</div>
-								{!e.clip_url && <span className="text-xs text-text-secondary">{t("aiEvent.clip.pending")}</span>}
-							</div>
-						)}
-						{shown === "clip" && e.clip_url ? (
-							<EventClip
-								src={e.clip_url}
-								sha256={e.clip_sha256}
-								name={`${e.camera_name}-${fmtDateTime(wallS, "YYYYMMDD-HHmmss")}.mp4`}
-								showBoxes={showBoxes}
-							/>
-						) : isLoading && !e.image_url ? (
+						{isLoading && !e.image_url ? (
 							<Skeleton.Image active className="!aspect-video !h-auto !w-full" />
 						) : (
 							<EventImage
@@ -212,6 +166,24 @@ export default function EventDetailModal({
 								},
 							]}
 						/>
+						<div className="flex flex-col gap-2 pt-2">
+							<p className="inline-flex items-center gap-2 font-semibold">
+								<Icon icon="solar:videocamera-record-linear" size={18} />
+								{t("aiEvent.clip.section")}
+							</p>
+							{e.clip_url ? (
+								<EventClip
+									src={e.clip_url}
+									sha256={e.clip_sha256}
+									name={`${e.camera_name}-${fmtDateTime(wallS, "YYYYMMDD-HHmmss")}.mp4`}
+									showBoxes={showBoxes}
+								/>
+							) : (
+								<div className="flex aspect-video w-full items-center justify-center rounded-lg border border-dashed px-6 text-center text-sm text-text-secondary">
+									{recent ? t("aiEvent.clip.pending") : t("aiEvent.clip.missing")}
+								</div>
+							)}
+						</div>
 					</div>
 
 					<div className="flex flex-col gap-4">

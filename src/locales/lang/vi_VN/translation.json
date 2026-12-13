@@ -1267,7 +1267,9 @@
 			"download": "Tải video",
 			"pending": "Video bằng chứng đang được trạm gửi lên…",
 			"shaHint": "Mã băm SHA-256 của tệp video máy chủ đã nhận — đối chiếu để chứng minh video không bị sửa",
-			"noBoxes": "Video này chưa có khung nhận dạng (ghi trước khi trạm gửi kèm khung)"
+			"noBoxes": "Video này chưa có khung nhận dạng (ghi trước khi trạm gửi kèm khung)",
+			"section": "Video vi phạm",
+			"missing": "Sự kiện này không có video bằng chứng (trạm không ghi được clip, ví dụ trạm tắt hoặc camera vượt giới hạn 60 clip mỗi giờ)."
 		}
 	},
 	"aiPlugin": {
