@@ -1267,7 +1267,9 @@
 			"download": "Download video",
 			"pending": "The station is sending the evidence video…",
 			"shaHint": "SHA-256 of the video file as received by the server — compare it to show the video was not altered",
-			"noBoxes": "This video has no detection boxes (recorded before the station sent them)"
+			"noBoxes": "This video has no detection boxes (recorded before the station sent them)",
+			"section": "Violation video",
+			"missing": "This event has no evidence video (the station could not record a clip, e.g. it was off or the camera hit the 60-clips-per-hour limit)."
 		}
 	},
 	"aiPlugin": {
