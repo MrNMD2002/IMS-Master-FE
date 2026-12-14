@@ -177,6 +177,7 @@ export default function EventDetailModal({ event, onClose }: { event: AiEvent | 
 									sha256={e.clip_sha256}
 									name={`${e.camera_name}-${fmtDateTime(wallS, "YYYYMMDD-HHmmss")}.mp4`}
 									showBoxes={showBoxes}
+									target={e.objects[0] ? { atMs: e.captured_at.wall_us / 1000, bbox: e.objects[0].bbox } : null}
 								/>
 							) : (
 								<div className="flex aspect-video w-full items-center justify-center rounded-lg border border-dashed px-6 text-center text-sm text-text-secondary">
