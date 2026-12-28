@@ -619,7 +619,6 @@
 			"device.read": "View vehicles, their details, assigned officers and the vehicle type catalog within scope.",
 			"device_activity.manage": "Manage vehicle activity data (reserved for editing / deleting track data).",
 			"device_activity.read": "Open Route history: replay a vehicle's GPS track (up to 24 hours at a time), distance and speed.",
-			"fire_smoke.read": "Open Fire & smoke: fire / smoke alerts, statistics and evidence images.",
 			"gps.read": "Open Live monitoring: real-time vehicle positions on the map, find vehicles near a point.",
 			"incident.manage": "Create / edit / delete incidents, dispatch and recall vehicles, change status, approve completion and close.",
 			"incident.read": "View incidents your unit created or has vehicles dispatched to: details, scene photos, handling log.",
@@ -1157,8 +1156,6 @@
 		"type": {
 			"people_count": "People in zone",
 			"crowd": "Crowd",
-			"fire": "Fire detected",
-			"smoke": "Smoke detected",
 			"illegal_parking": "Illegal parking",
 			"red_light": "Red-light running",
 			"wrong_way": "Wrong-way driving",
@@ -1167,7 +1164,6 @@
 		"plugin": {
 			"people_counting": "People counting",
 			"crowd_detection": "Crowd detection",
-			"smoke_fire_detection": "Smoke & fire detection",
 			"parking_violation_detection": "Parking violation",
 			"traffic_violation_detection": "Traffic violation",
 			"zone_intrusion": "Zone intrusion"
@@ -1177,17 +1173,13 @@
 			"car": "Car",
 			"truck": "Truck",
 			"bus": "Bus",
-			"motorbike": "Motorbike",
-			"fire": "Fire",
-			"smoke": "Smoke"
+			"motorbike": "Motorbike"
 		},
 		"extraKey": {
 			"count": "People",
 			"threshold": "Alert threshold",
 			"sustained_secs": "Sustained",
 			"zone_name": "Zone",
-			"frames": "Consecutive frames",
-			"max_score": "Max score",
 			"vehicle_class": "Vehicle type",
 			"parked_secs": "Parked for",
 			"plate_text": "Plate",
@@ -1200,7 +1192,6 @@
 			"crowd": "{{n}} people · threshold {{threshold}} · for {{dur}}",
 			"parking": "{{vehicle}} · parked {{dur}}",
 			"plate": "Plate {{plate}}",
-			"frames": "{{n}} consecutive frames",
 			"dwell": "Stayed {{dur}}"
 		},
 		"field": {
@@ -1232,8 +1223,8 @@
 		"stats": {
 			"total": "Total events",
 			"inRange": "In the selected period",
-			"fireSmoke": "Fire / smoke",
-			"fireSmokeHint": "{{fire}} fire · {{smoke}} smoke",
+			"traffic": "Traffic violations",
+			"trafficHint": "{{red}} red light · {{wrong}} wrong way",
 			"today": "Today",
 			"avgScore": "Average confidence",
 			"byDay": "Events per day",
@@ -1279,7 +1270,6 @@
 			"stats": "Statistics"
 		},
 		"desc": {
-			"smoke_fire_detection": "Fire and smoke alerts from AI station cameras",
 			"crowd_detection": "Crowds above the head-count threshold that persist",
 			"zone_intrusion": "People or vehicles entering a drawn restricted zone",
 			"people_counting": "People in the zone at each station report",
@@ -1289,7 +1279,6 @@
 		"col": {
 			"people": "People",
 			"sustained": "Lasted",
-			"frames": "Confirming frames",
 			"objects": "Objects",
 			"dwell": "Dwell time",
 			"vehicle": "Vehicle",
@@ -1304,8 +1293,6 @@
 		},
 		"kpi": {
 			"perDay": "≈ {{n}} events / day",
-			"fire": "Fire detected",
-			"smoke": "Smoke detected",
 			"peakPeople": "Peak head count",
 			"avgPeople": "Average per report",
 			"avgSustained": "Average duration",

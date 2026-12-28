@@ -17,7 +17,6 @@ import { fmtDuration, fmtMinutes } from "@/utils/format";
 export const KNOWN_PLUGINS = [
 	"people_counting",
 	"crowd_detection",
-	"smoke_fire_detection",
 	"zone_intrusion",
 	"parking_violation_detection",
 	"traffic_violation_detection",
@@ -34,7 +33,7 @@ export const pluginTitle = (t: TFunction, p: { name: string; display_name?: stri
 export const pluginDescription = (t: TFunction, p: { name: string; description?: string | null }) =>
 	p.description || t(`aiPlugin.desc.${p.name}`, { defaultValue: "" });
 export const eventTypeLabel = (t: TFunction, type: string) => t(`aiEvent.type.${type}`, { defaultValue: type });
-/** Lớp đối tượng ("Fire" / "car" …) — không phân biệt hoa thường. */
+/** Lớp đối tượng ("person" / "Car" …) — không phân biệt hoa thường. */
 export const classLabel = (t: TFunction, cls: string) => t(`aiEvent.cls.${cls.toLowerCase()}`, { defaultValue: cls });
 
 /** Màu + biểu tượng theo loại sự kiện (dùng chung cho nhãn, khung bbox và biểu đồ). */
@@ -48,12 +47,6 @@ export const EVENT_META: Record<string, { color: string; icon: string; tone: str
 		color: "#DB2777",
 		icon: "solar:users-group-rounded-bold-duotone",
 		tone: "bg-[#DB2777]/15 text-[#BE185D] dark:text-[#F472B6]",
-	},
-	fire: { color: "#D93A1F", icon: "solar:fire-bold-duotone", tone: "bg-error/15 text-error" },
-	smoke: {
-		color: "#B7791F",
-		icon: "solar:cloud-bold-duotone",
-		tone: "bg-warning/20 text-warning-dark dark:text-warning",
 	},
 	zone_intrusion: {
 		color: "#C2410C",
@@ -81,8 +74,6 @@ export const eventMeta = (type: string) => EVENT_META[type] ?? FALLBACK;
 
 /** Màu khung theo lớp đối tượng. */
 const CLASS_COLOR: Record<string, string> = {
-	fire: "#FF5630",
-	smoke: "#FFAB00",
 	person: "#22C55E",
 	car: "#00B8D9",
 	truck: "#00B8D9",
@@ -179,9 +170,6 @@ export function useEventSummary() {
 				return (num(x.dwell_total_seconds) ?? num(x.dwell_seconds)) != null
 					? t("aiEvent.summary.dwell", { dur: fmtDuration(num(x.dwell_total_seconds) ?? num(x.dwell_seconds), t) })
 					: null;
-			case "fire":
-			case "smoke":
-				return num(x.frames) != null ? t("aiEvent.summary.frames", { n: num(x.frames) }) : null;
 			default:
 				return [...new Set(e.objects.map((o) => classLabel(t, o.class)))].join(", ");
 		}

@@ -131,10 +131,10 @@ export default function EventStats({
 					loading={loading}
 				/>
 				<StatCard
-					title={t("aiEvent.stats.fireSmoke")}
-					value={data ? typeCount("fire") + typeCount("smoke") : undefined}
-					hint={data && t("aiEvent.stats.fireSmokeHint", { fire: typeCount("fire"), smoke: typeCount("smoke") })}
-					icon="solar:fire-bold-duotone"
+					title={t("aiEvent.stats.traffic")}
+					value={data ? typeCount("red_light") + typeCount("wrong_way") : undefined}
+					hint={data && t("aiEvent.stats.trafficHint", { red: typeCount("red_light"), wrong: typeCount("wrong_way") })}
+					icon="mdi:traffic-light"
 					tone="error"
 					loading={loading}
 				/>

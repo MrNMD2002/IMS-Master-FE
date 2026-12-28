@@ -6,20 +6,10 @@
 
 export type AccelKind = "cuda" | "tensorrt" | "openvino" | "directml" | "cpu";
 export type CameraState = "live" | "connecting" | "error" | "off";
-export type AiEventType =
-	| "people_count"
-	| "crowd"
-	| "fire"
-	| "smoke"
-	| "zone_intrusion"
-	| "illegal_parking"
-	| "red_light"
-	| "wrong_way";
+export type AiEventType = "people_count" | "crowd" | "zone_intrusion" | "illegal_parking" | "red_light" | "wrong_way";
 export const AI_EVENT_TYPES: AiEventType[] = [
 	"people_count",
 	"crowd",
-	"fire",
-	"smoke",
 	"zone_intrusion",
 	"illegal_parking",
 	"red_light",

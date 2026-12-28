@@ -619,7 +619,6 @@
 			"device.read": "Xem danh sách phương tiện, thông tin xe, cán bộ phụ trách và danh mục loại phương tiện trong phạm vi.",
 			"device_activity.manage": "Quản lý dữ liệu hoạt động của xe (để dành cho chức năng chỉnh / xoá dữ liệu hành trình).",
 			"device_activity.read": "Mở trang Lộ trình: xem lại hành trình GPS của xe (tối đa 24 giờ mỗi lần), quãng đường, tốc độ, phát lại.",
-			"fire_smoke.read": "Mở trang Cháy khói: xem cảnh báo lửa / khói, thống kê và ảnh bằng chứng.",
 			"gps.read": "Mở trang Giám sát trực tuyến: xem vị trí xe theo thời gian thực trên bản đồ, tìm xe gần một điểm.",
 			"incident.manage": "Tạo / sửa / xoá sự vụ, điều xe, rút xe, đổi trạng thái, duyệt kết thúc và đóng sự vụ.",
 			"incident.read": "Xem sự vụ mà đơn vị mình tạo hoặc có xe được điều tới: chi tiết, ảnh hiện trường, nhật ký xử lý.",
@@ -1157,8 +1156,6 @@
 		"type": {
 			"people_count": "Số người trong vùng",
 			"crowd": "Đám đông",
-			"fire": "Phát hiện lửa",
-			"smoke": "Phát hiện khói",
 			"illegal_parking": "Đỗ xe sai quy định",
 			"red_light": "Vượt đèn đỏ",
 			"wrong_way": "Đi ngược chiều",
@@ -1167,7 +1164,6 @@
 		"plugin": {
 			"people_counting": "Đếm người",
 			"crowd_detection": "Phát hiện đám đông",
-			"smoke_fire_detection": "Phát hiện khói lửa",
 			"parking_violation_detection": "Đậu xe vi phạm",
 			"traffic_violation_detection": "Vi phạm giao thông",
 			"zone_intrusion": "Xâm nhập vùng cấm"
@@ -1177,17 +1173,13 @@
 			"car": "Ô tô",
 			"truck": "Xe tải",
 			"bus": "Xe buýt",
-			"motorbike": "Xe máy",
-			"fire": "Lửa",
-			"smoke": "Khói"
+			"motorbike": "Xe máy"
 		},
 		"extraKey": {
 			"count": "Số người",
 			"threshold": "Ngưỡng cảnh báo",
 			"sustained_secs": "Kéo dài",
 			"zone_name": "Vùng",
-			"frames": "Số khung hình liên tiếp",
-			"max_score": "Điểm cao nhất",
 			"vehicle_class": "Loại xe",
 			"parked_secs": "Thời gian đỗ",
 			"plate_text": "Biển số",
@@ -1200,7 +1192,6 @@
 			"crowd": "{{n}} người · ngưỡng {{threshold}} · kéo dài {{dur}}",
 			"parking": "{{vehicle}} · đỗ {{dur}}",
 			"plate": "Biển số {{plate}}",
-			"frames": "{{n}} khung hình liên tiếp",
 			"dwell": "Lưu lại {{dur}}"
 		},
 		"field": {
@@ -1232,8 +1223,8 @@
 		"stats": {
 			"total": "Tổng sự kiện",
 			"inRange": "Trong khoảng thời gian đã chọn",
-			"fireSmoke": "Cháy / khói",
-			"fireSmokeHint": "{{fire}} cháy · {{smoke}} khói",
+			"traffic": "Vi phạm giao thông",
+			"trafficHint": "{{red}} vượt đèn đỏ · {{wrong}} ngược chiều",
 			"today": "Hôm nay",
 			"avgScore": "Độ tin cậy trung bình",
 			"byDay": "Sự kiện theo ngày",
@@ -1279,7 +1270,6 @@
 			"stats": "Thống kê"
 		},
 		"desc": {
-			"smoke_fire_detection": "Cảnh báo lửa và khói từ camera của các trạm AI",
 			"crowd_detection": "Đám đông vượt ngưỡng số người và kéo dài",
 			"zone_intrusion": "Người hoặc phương tiện đi vào vùng cấm đã vẽ",
 			"people_counting": "Số người trong vùng theo từng lần trạm báo",
@@ -1289,7 +1279,6 @@
 		"col": {
 			"people": "Số người",
 			"sustained": "Kéo dài",
-			"frames": "Số khung xác nhận",
 			"objects": "Đối tượng",
 			"dwell": "Thời gian lưu",
 			"vehicle": "Phương tiện",
@@ -1304,8 +1293,6 @@
 		},
 		"kpi": {
 			"perDay": "≈ {{n}} sự kiện / ngày",
-			"fire": "Phát hiện lửa",
-			"smoke": "Phát hiện khói",
 			"peakPeople": "Số người cao nhất",
 			"avgPeople": "Trung bình mỗi lần báo",
 			"avgSustained": "Kéo dài trung bình",
