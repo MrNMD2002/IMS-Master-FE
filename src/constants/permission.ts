@@ -28,7 +28,6 @@ export const P = {
 	CAMERA_MANAGE: "camera.manage",
 	CAMERA_LIVE_VIEW: "camera.live_view",
 	PARKING_VIOLATION_READ: "parking_violation.read",
-	FIRE_SMOKE_READ: "fire_smoke.read",
 	ZONE_INTRUSION_READ: "zone_intrusion.read",
 	TRAFFIC_VIOLATION_READ: "traffic_violation.read",
 	// Cờ hệ thống đánh dấu tài khoản App (cán bộ trên xe).
@@ -59,13 +58,11 @@ export const AI_STATION_READ_GATE = [P.AI_STATION_READ, P.AI_STATION_MANAGE];
 export const AI_STATION_MANAGE = P.AI_STATION_MANAGE;
 
 /**
- * Plugin AI → quyền xem sự kiện của nó. Khớp `PLUGIN_PERMISSION` của CMC API; ánh xạ bất quy tắc
- * (`smoke_fire_detection` → `fire_smoke.read`). Cũng là danh sách plugin đang mở trên CMC Web —
+ * Plugin AI → quyền xem sự kiện của nó. Khớp `PLUGIN_PERMISSION` của CMC API. Cũng là danh sách plugin đang mở trên CMC Web —
  * hiện lại plugin nào thì thêm quyền ở API và một dòng ở đây.
  */
 export const PLUGIN_PERMISSION: Record<string, string> = {
 	parking_violation_detection: P.PARKING_VIOLATION_READ,
-	smoke_fire_detection: P.FIRE_SMOKE_READ,
 	zone_intrusion: P.ZONE_INTRUSION_READ,
 	traffic_violation_detection: P.TRAFFIC_VIOLATION_READ,
 };

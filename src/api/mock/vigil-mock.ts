@@ -75,16 +75,6 @@ const PLUGIN_CATALOG: PluginInfo[] = [
 		params_schema: { threshold: { type: "integer", default: 20 }, sustained_secs: { type: "integer", default: 30 } },
 	},
 	{
-		name: "smoke_fire_detection",
-		version: "1.1.0",
-		display_name: "Phát hiện khói lửa",
-		description: "Phát hiện lửa và khói, cảnh báo khi xuất hiện liên tiếp nhiều khung hình.",
-		enabled: true,
-		event_types: ["fire", "smoke"],
-		model: "fire_smoke_yolo.onnx",
-		params_schema: { min_score: { type: "number", default: 0.55 }, min_frames: { type: "integer", default: 5 } },
-	},
-	{
 		name: "parking_violation_detection",
 		version: "1.0.0",
 		display_name: "Đậu xe vi phạm",
@@ -109,10 +99,6 @@ const PLUGIN_CATALOG: PluginInfo[] = [
 const PLUGIN_EVENT: Record<string, [string, number][]> = {
 	people_counting: [["people_count", 1]],
 	crowd_detection: [["crowd", 1]],
-	smoke_fire_detection: [
-		["smoke", 0.65],
-		["fire", 0.35],
-	],
 	parking_violation_detection: [["illegal_parking", 1]],
 	traffic_violation_detection: [
 		["red_light", 0.6],
@@ -123,7 +109,6 @@ const PLUGIN_EVENT: Record<string, [string, number][]> = {
 const PLUGIN_RATE: Record<string, number> = {
 	people_counting: 3,
 	crowd_detection: 1,
-	smoke_fire_detection: 1,
 	parking_violation_detection: 2,
 	traffic_violation_detection: 2.5,
 };
@@ -190,9 +175,9 @@ const SEED: SeedStation[] = [
 		createdDaysAgo: 41,
 		cameras: [
 			cam(1, "Cổng chính", "live", ["people_counting", "parking_violation_detection"]),
-			cam(2, "Kho hàng dãy B", "live", ["smoke_fire_detection"]),
-			cam(3, "Bãi xe sau", "live", ["parking_violation_detection", "smoke_fire_detection"], "2560x1440"),
-			cam(4, "Hành lang kỹ thuật", "error", ["smoke_fire_detection"], "1280x720"),
+			cam(2, "Kho hàng dãy B", "live", ["people_counting"]),
+			cam(3, "Bãi xe sau", "live", ["parking_violation_detection"], "2560x1440"),
+			cam(4, "Hành lang kỹ thuật", "error", ["people_counting"], "1280x720"),
 		],
 	},
 	{
@@ -230,8 +215,8 @@ const SEED: SeedStation[] = [
 		zones: ["Khu A", "Khu B"],
 		createdDaysAgo: 19,
 		cameras: [
-			cam(1, "Lối vào khu A", "off", ["people_counting", "crowd_detection", "smoke_fire_detection"]),
-			cam(2, "Kho lạnh", "off", ["smoke_fire_detection"], "1280x720"),
+			cam(1, "Lối vào khu A", "off", ["people_counting", "crowd_detection"]),
+			cam(2, "Kho lạnh", "off", ["people_counting"], "1280x720"),
 		],
 	},
 	{
@@ -249,7 +234,7 @@ const SEED: SeedStation[] = [
 		zones: ["Sảnh chờ", "Bãi đỗ"],
 		createdDaysAgo: 9,
 		cameras: [
-			cam(1, "Sảnh chờ tầng 1", "live", ["people_counting", "crowd_detection", "smoke_fire_detection"]),
+			cam(1, "Sảnh chờ tầng 1", "live", ["people_counting", "crowd_detection"]),
 			cam(2, "Bãi đỗ xe khách", "connecting", ["parking_violation_detection"]),
 		],
 	},
@@ -297,10 +282,6 @@ function drawObject(o: AiObject): string {
 	const h = o.bbox.h * H;
 	const cx = x + w / 2;
 	switch (o.class.toLowerCase()) {
-		case "fire":
-			return `<path d="M${cx} ${y} C ${x + w} ${y + h * 0.45}, ${x + w} ${y + h}, ${cx} ${y + h} C ${x} ${y + h}, ${x} ${y + h * 0.45}, ${cx} ${y} Z" fill="#ff7a1a" opacity="0.92"/><path d="M${cx} ${y + h * 0.35} C ${x + w * 0.8} ${y + h * 0.65}, ${x + w * 0.75} ${y + h}, ${cx} ${y + h} C ${x + w * 0.25} ${y + h}, ${x + w * 0.2} ${y + h * 0.65}, ${cx} ${y + h * 0.35} Z" fill="#ffd34d"/>`;
-		case "smoke":
-			return `<g fill="#c9ced4" opacity="0.7"><ellipse cx="${cx}" cy="${y + h * 0.65}" rx="${w * 0.45}" ry="${h * 0.32}"/><ellipse cx="${x + w * 0.35}" cy="${y + h * 0.35}" rx="${w * 0.3}" ry="${h * 0.25}"/><ellipse cx="${x + w * 0.65}" cy="${y + h * 0.3}" rx="${w * 0.3}" ry="${h * 0.26}"/></g>`;
 		case "person":
 			return `<g fill="#1d2329"><circle cx="${cx}" cy="${y + h * 0.13}" r="${Math.min(w, h) * 0.18}"/><rect x="${x + w * 0.22}" y="${y + h * 0.27}" width="${w * 0.56}" height="${h * 0.73}" rx="${w * 0.2}"/></g>`;
 		case "car":
@@ -341,8 +322,6 @@ function uuidv7(ms: number): string {
 
 function bbox(cls: string): BBox {
 	const size: Record<string, [number, number]> = {
-		fire: [0.08, 0.16],
-		smoke: [0.16, 0.28],
 		person: [0.04, 0.07],
 		car: [0.12, 0.2],
 		truck: [0.16, 0.24],
@@ -353,7 +332,7 @@ function bbox(cls: string): BBox {
 	const [a, b] = size[c] ?? [0.06, 0.1];
 	const w = between(a, b);
 	const h = c === "person" ? w * between(2.2, 2.8) * (W / H) * 0.56 : w * between(0.55, 0.95) * (W / H);
-	const y = c === "smoke" ? between(0.12, 0.35) : between(0.45, 0.92 - h);
+	const y = between(0.45, 0.92 - h);
 	return { x: round(between(0.03, 0.97 - w)), y: round(Math.max(0.06, y)), w: round(w), h: round(Math.min(h, 0.9)) };
 }
 
@@ -375,13 +354,6 @@ function makeObjects(
 	const people = (n: number) => Array.from({ length: n }, () => obj("person", 0.55, 0.95));
 	const avg = (os: AiObject[]) => round(os.reduce((s, o) => s + o.score, 0) / os.length, 2);
 
-	if (type === "fire" || type === "smoke") {
-		const main = obj(type === "fire" ? "Fire" : "Smoke", 0.58, 0.96);
-		const objects = [main];
-		if (type === "fire" && rand() < 0.5) objects.push(obj("Smoke", 0.5, 0.9));
-		const max = round(Math.min(0.99, main.score + between(0, 0.04)), 2);
-		return { objects, extra: { frames: int(5, 42), max_score: max, zone_name: zone }, score: main.score };
-	}
 	if (type === "people_count") {
 		const count = int(2, 18);
 		const objects = people(Math.min(count, 9));
@@ -424,7 +396,7 @@ function makeObjects(
 	};
 }
 
-/** Giờ trong ngày có nhiều sự kiện hơn (đông người ban ngày, lửa khói rải đều). */
+/** Giờ trong ngày có nhiều sự kiện hơn (đông người ban ngày). */
 const HOUR_WEIGHT = [1, 1, 1, 1, 1, 2, 4, 6, 7, 6, 5, 5, 6, 6, 5, 5, 6, 7, 7, 5, 4, 3, 2, 1];
 const HOUR_TOTAL = HOUR_WEIGHT.reduce((a, b) => a + b, 0);
 function randomHour() {

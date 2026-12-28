@@ -94,33 +94,6 @@ const minutesText = (s: number | null | undefined, t: TFunction) => (s == null ?
 
 const ALL_PLUGIN_PAGES: PluginPage[] = [
 	{
-		name: "smoke_fire_detection",
-		slug: "smoke-fire",
-		group: "security",
-		icon: "solar:fire-bold-duotone",
-		types: ["fire", "smoke"],
-		columns: (t) => [
-			{
-				title: t("aiEvent.field.type"),
-				key: "type",
-				render: (_, e) => <EventTypeTag type={e.event_type} />,
-			},
-			{
-				title: t("aiPlugin.col.frames"),
-				key: "frames",
-				align: "center",
-				render: (_, e) => <span className="tabular-nums">{num(e.extra?.frames) ?? "—"}</span>,
-			},
-		],
-		kpis: (s, t) => {
-			const by = (k: string) => (s ? (s.by_type.find((x) => x.event_type === k)?.total ?? 0) : undefined);
-			return [
-				{ title: t("aiPlugin.kpi.fire"), value: by("fire"), icon: "solar:fire-bold-duotone", tone: "error" },
-				{ title: t("aiPlugin.kpi.smoke"), value: by("smoke"), icon: "solar:cloud-bold-duotone", tone: "warning" },
-			];
-		},
-	},
-	{
 		name: "crowd_detection",
 		slug: "crowd",
 		group: "security",
